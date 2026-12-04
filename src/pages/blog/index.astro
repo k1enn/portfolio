@@ -1,48 +1,17 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import PostCard from "../../components/PostCard.astro";
+import PostList from "../../components/PostList.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
-
-// Drafts are hidden in production builds, shown in dev.
-const posts = (await getCollection("blog", ({ data }) =>
-  import.meta.env.PROD ? !data.draft : true
-)).sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
-
-// First image in a post body: <img src="..."> or markdown ![](...), whichever comes first.
-function firstImage(body = "") {
-  const html = body.match(/<img[^>]*?\ssrc=["']([^"']+)["']/i);
-  const md = body.match(/!\[[^\]]*\]\(([^)\s]+)/);
-  const cands = [html, md].filter(Boolean).sort((a, b) => a.index - b.index);
-  return cands[0]?.[1];
-}
 ---
 
 <Layout title="Writing — Trung Kien" description="Notes on back-end development, systems, and what I learn.">
-  <Navbar />
-  <main class="container page">
-    <Terminal title="k1en@vietnam: ~/blog">
+  <main class="page">
+    <Terminal path="~/blog">
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>
       <p class="out-muted">Notes on back-end development, systems, and what I learn.</p>
 
-      {posts.length === 0 ? (
-        <p class="out-muted">No posts yet. Check back soon.</p>
-      ) : (
-        <div class="blog-list">
-          {posts.map((post) => (
-            <PostCard
-              slug={post.id}
-              title={post.data.title}
-              description={post.data.description}
-              publishDate={post.data.publishDate}
-              tags={post.data.tags}
-              image={firstImage(post.body)}
-            />
-          ))}
-        </div>
-      )}
+      <PostList />
     </Terminal>
   </main>
 </Layout>

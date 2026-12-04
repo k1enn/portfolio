@@ -64,7 +64,7 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
     justify-content: space-between;
     gap: 16px;
     padding: 18px;
-    background: var(--bg);
+    background: var(--surface);
     color: var(--fg);
     border: 2px solid var(--border);
     box-shadow: 6px 6px 0 var(--border);
@@ -90,10 +90,9 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
   .email-cta:hover .email-eyebrow,
   .email-cta:focus-visible .email-eyebrow { color: var(--bg); }
   .email-headline {
-    font-family: var(--font-display);
     font-size: clamp(1.75rem, 5vw, 2.75rem);
     line-height: 0.95;
-    font-weight: 400;
+    font-weight: 800;
     text-transform: uppercase;
   }
   .email-address {

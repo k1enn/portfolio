@@ -49,7 +49,7 @@ const displaySrc = isVariant ? `${base}-400w.webp` : img;
 <li class="tl-entry" data-type={item.type}>
   <div class="tl-meta">
     <time class="tl-date" datetime={dateTimeAttr}>{dateLabel}</time>
-    <span class="tl-badge">{TYPE_LABEL[item.type]}</span>
+    {item.type !== "project" && <span class="tl-badge">{TYPE_LABEL[item.type]}</span>}
   </div>
 
   <div class="tl-content">

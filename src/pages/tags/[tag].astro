@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
 import PostCard from "../../components/PostCard.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
@@ -37,10 +36,9 @@ const { label, posts } = Astro.props;
 ---
 
 <Layout title={`#${label} — Trung Kien`} description={`Posts tagged ${label}.`}>
-  <Navbar />
-  <main class="container page">
-    <Terminal title={`k1en@vietnam: ~/tags/${Astro.params.tag}`}>
-      <a class="back" href="/blog">← All posts</a>
+  <main class="page">
+    <Terminal path={`~/tags/${Astro.params.tag}`}>
+      <a class="back" href="/blog" aria-label="cd .., back to all posts"><span class="ps1">~ $</span>cd ..</a>
       <SectionHeading as="h1" cmd="grep -l">#{label}</SectionHeading>
       <p class="out-muted">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
       <div>

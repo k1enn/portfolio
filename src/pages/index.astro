@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Navbar from "../components/Navbar.astro";
 import Terminal from "../components/Terminal.astro";
 import Header from "../components/Header.astro";
 import Technology from "../components/Technology.jsx";
@@ -8,35 +7,27 @@ import SectionHeading from "../components/SectionHeading.astro";
 import Connect from "../components/Connect.astro";
 import ExperienceFeed from "../components/ExperienceFeed.astro";
 import ProjectsFeed from "../components/ProjectsFeed.astro";
-import RecentWriting from "../components/RecentWriting.astro";
 import Footer from "../components/Footer.astro";
-
-// Tab registry: renders the tab column and title path; each id is the section it opens.
-const TABS = [
-  { id: "home", label: "whoami", path: "~" },
-  { id: "projects", label: "projects", path: "~/projects" },
-  { id: "experience", label: "experience", path: "~/experience" },
-  { id: "writing", label: "writing", path: "~/blog" },
-  { id: "tech", label: "tech", path: "~/tech" },
-  { id: "contact", label: "contact", path: "~/contact" },
-];
+import PostList from "../components/PostList.astro";
 ---
 
 <Layout>
-  <Navbar />
-  <main class="container page">
-    <Terminal tabs={TABS}>
+  <main class="page">
+    <Terminal home>
       <Header />
 
       <ProjectsFeed />
 
       <ExperienceFeed />
 
-      <RecentWriting />
-
       <section id="tech" aria-labelledby="tech-heading" class="section">
         <SectionHeading id="tech-heading" cmd="ls">Tech</SectionHeading>
         <Technology />
+      </section>
+
+      <section id="blog" aria-labelledby="blog-heading" class="section">
+        <SectionHeading id="blog-heading" cmd="ls -l">Blog</SectionHeading>
+        <PostList />
       </section>
 
       <Connect>

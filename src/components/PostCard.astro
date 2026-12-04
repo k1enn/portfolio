@@ -21,7 +21,7 @@ const isoDate = publishDate.toISOString().slice(0, 10);
 
 <article class="post-card">
   <a class="post-card-link" href={`/blog/${slug}`}>
-    <span class="post-ls"><span aria-hidden="true">-rw-r--r-- k1en </span><time datetime={isoDate}>{dateLabel}</time></span>
+    <span class="post-ls"><span aria-hidden="true">k1en </span><time datetime={isoDate}>{dateLabel}</time></span>
     <h3 class="post-title">{title}</h3>
     {image && (
       <img class="post-thumb" src={image} alt="" loading="lazy" decoding="async" />

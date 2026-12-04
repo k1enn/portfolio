@@ -13,7 +13,6 @@ const items = (timelineData as TimelineItem[])
 <section id="projects" aria-labelledby="projects-heading" class="section">
   <SectionHeading id="projects-heading" cmd="ls">Projects</SectionHeading>
 
-  <p class="out-muted">Selected builds — {String(items.length).padStart(2, "0")} total.</p>
 
   <ol class="timeline">
     {items.map((item) => (

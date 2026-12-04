@@ -1,6 +1,5 @@
 ---
 import Layout from "./Layout.astro";
-import Navbar from "../components/Navbar.astro";
 import Comments from "../components/Comments.astro";
 import Terminal from "../components/Terminal.astro";
 import { slugify } from "../utils/slugify";
@@ -25,11 +24,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <Layout title={`${title} — Trung Kien`} description={description} image={image}>
-  <Navbar />
-  <main class="container page">
-    <Terminal title={`k1en@vietnam: ~/blog/${slug}.md`}>
+  <main class="page">
+    <Terminal path={`~/blog/${slug}.md`}>
       <article class="post">
-        <a class="back" href="/blog">← All posts</a>
+        <a class="back" href="/blog" aria-label="cd .., back to all posts"><span class="ps1">~ $</span>cd ..</a>
 
         <header class="post-header">
           <p class="prompt" aria-hidden="true"><span class="ps1">~ $</span>cat {slug}.md</p>
@@ -64,8 +62,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     margin-bottom: 2rem;
   }
   .post-heading {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 800;
     font-size: clamp(1.8rem, 6vw, 2.9rem);
     line-height: 1.05;
     margin-top: 14px;

@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import "../styles/navbar.css";
 
 export interface Props {
   title?: string;
@@ -13,8 +12,8 @@ export interface Props {
 const SITE_URL = "https://k1en.me";
 
 const {
-  title = "Hire Trung Kien — Full-Stack Developer (Next.js, React, Node.js, NestJS, Java, .NET) | Vietnam",
-  description = "Trung Kien (k1en) — full-stack developer from Vietnam available for hire. Next.js, React, Node.js, NestJS, Express, Java, .NET, Flutter, PostgreSQL, MongoDB, AWS, Cloudflare. Open to junior, full-time, freelance, and remote roles. View projects, tech stack, and contact.",
+  title = "Hire Trung Kien — Software Engineer (Next.js, React, Node.js, NestJS, Java, .NET) | Vietnam",
+  description = "Trung Kien (k1en) — software engineer from Vietnam available for hire. Next.js, React, Node.js, NestJS, Express, Java, .NET, Flutter, PostgreSQL, MongoDB, AWS, Cloudflare. Open to junior, full-time, freelance, and remote roles. View projects, tech stack, and contact.",
   image = `${SITE_URL}/images/hilu.png`,
   keywords = "hire full stack developer Vietnam, Vietnamese full stack developer, full-stack developer Vietnam, Next.js developer Vietnam, React developer Vietnam, Node.js developer, NestJS developer, Java developer, .NET developer, Flutter developer, Trung Kien, Dinh Trung Kien, k1en, k1enn, junior full stack developer, freelance developer Vietnam, software engineer hire, remote developer Vietnam, ReactJS, NextJS, Astro, PostgreSQL, MongoDB, AWS, Cloudflare, NestJS, ExpressJS, ElysiaJS, DrizzleORM, TypeScript, JavaScript, portfolio",
 } = Astro.props;
@@ -30,8 +29,8 @@ const personSchema = {
   "familyName": "Dinh",
   "url": SITE_URL,
   ...(image ? { "image": image } : {}),
-  "jobTitle": "Full-Stack Developer",
-  "description": "Full-stack developer from Vietnam building web and server-side systems with Next.js, React, Node.js, NestJS, Java, .NET, and Flutter. Open to hire.",
+  "jobTitle": "Software Engineer",
+  "description": "Software engineer from Vietnam building web and server-side systems with Next.js, React, Node.js, NestJS, Java, .NET, and Flutter. Open to hire.",
   "nationality": { "@type": "Country", "name": "Vietnam" },
   "address": {
     "@type": "PostalAddress",
@@ -79,8 +78,6 @@ const personSchema = {
   "sameAs": [
     "https://github.com/k1enn",
     "https://linkedin.com/in/k1enn",
-    "https://www.youtube.com/@iamk1en",
-    "https://codeforces.com/profile/dinhtrungkien",
   ],
   "alumniOf": {
     "@type": "CollegeOrUniversity",
@@ -141,7 +138,7 @@ const profilePageSchema = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={image} />}
-    {image && <meta property="og:image:alt" content="Trung Kien — Full-Stack Developer Portfolio" />}
+    {image && <meta property="og:image:alt" content="Trung Kien — Software Engineer Portfolio" />}
     <meta property="og:locale" content="en_US" />
     <meta property="profile:first_name" content="Trung Kien" />
     <meta property="profile:last_name" content="Dinh" />
@@ -151,7 +148,7 @@ const profilePageSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
-    {image && <meta name="twitter:image:alt" content="Trung Kien — Full-Stack Developer Portfolio" />}
+    {image && <meta name="twitter:image:alt" content="Trung Kien — Software Engineer Portfolio" />}
 
     <link rel="apple-touch-icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
@@ -165,13 +162,13 @@ const profilePageSchema = {
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap"
       />
     </noscript>
 
