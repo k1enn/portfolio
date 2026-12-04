@@ -1,6 +1,8 @@
-/* Long-form article styling for blog post bodies. Palette-frozen; code uses --font-code. */
+/* Long-form article styling: readable proportional body, mono headings and code. */
 .prose {
-  font-size: 1.02rem;
+  max-width: var(--measure);
+  font-family: var(--font-prose);
+  font-size: 1.05rem;
   line-height: 1.7;
   color: var(--fg);
 }
@@ -9,14 +11,16 @@
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: var(--font-display);
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1.3;
   margin-top: 2.2rem;
 }
-.prose h2 { font-size: 1.6rem; }
-.prose h3 { font-size: 1.3rem; }
-.prose h4 { font-size: 1.1rem; }
+.prose h2 { font-size: 1.35rem; }
+.prose h3 { font-size: 1.15rem; }
+.prose h4 { font-size: 1rem; }
+.prose h2::before { content: "## "; content: "## " / ""; color: var(--muted); font-weight: 400; }
+.prose h3::before { content: "### "; content: "### " / ""; color: var(--muted); font-weight: 400; }
 
 .prose a {
   color: var(--fg);
@@ -33,8 +37,9 @@
 .prose blockquote {
   border-left: 3px solid var(--fg);
   padding: 0.2rem 0 0.2rem 1rem;
-  color: var(--muted);
-  font-style: italic;
+  margin-left: 0;
+  margin-right: 0;
+  color: var(--muted-strong);
 }
 
 .prose img {
@@ -50,7 +55,7 @@
   margin: 2rem 0;
 }
 
-/* Inline code — palette, not the dark panel. */
+/* Inline code uses the palette, not the dark panel. */
 .prose :not(pre) > code {
   font-family: var(--font-code);
   font-size: 0.88em;
@@ -67,6 +72,7 @@
   padding: 16px 18px;
   overflow-x: auto;
   border: 2px solid var(--border);
+  box-shadow: 4px 4px 0 var(--border);
 }
 .prose pre code {
   font-family: inherit;

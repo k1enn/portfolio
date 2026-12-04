@@ -16,39 +16,22 @@ const items = (timelineData as TimelineItem[])
   });
 ---
 
-<section id="experience" aria-labelledby="experience-heading" class="experience-section">
-  <div class="container">
-    <SectionHeading id="experience-heading" index={1}>Experience</SectionHeading>
+<section id="experience" aria-labelledby="experience-heading" class="section">
+  <SectionHeading id="experience-heading" cmd="ls">Experience</SectionHeading>
 
-    <p class="experience-sub">Work &amp; education, most recent first.</p>
+  <p class="out-muted">Work &amp; education, most recent first.</p>
 
-    <ol class="timeline">
-      {items.map((item) => (
-        <TimelineEntry item={item} />
-      ))}
-    </ol>
-  </div>
+  <ol class="timeline">
+    {items.map((item) => (
+      <TimelineEntry item={item} />
+    ))}
+  </ol>
 </section>
 
 <style>
-  .experience-section {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-  }
-  .experience-sub {
-    margin-bottom: 1.75rem;
-    font-size: 0.9rem;
-    letter-spacing: 0.02em;
-    color: var(--muted);
-  }
   .timeline {
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-  @media (min-width: 768px) {
-    .experience-section { padding-top: 4.5rem; padding-bottom: 4.5rem; }
   }
 </style>

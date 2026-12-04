@@ -15,11 +15,9 @@ export interface TimelineItem {
 
 export interface Props {
   item: TimelineItem;
-  hidden?: boolean;
-  railEnd?: boolean;
 }
 
-const { item, hidden = false, railEnd = false } = Astro.props;
+const { item } = Astro.props;
 
 const TYPE_LABEL: Record<TimelineItem["type"], string> = {
   work: "Work",
@@ -48,21 +46,13 @@ const sizes = srcset ? "(max-width: 480px) 220px, 150px" : undefined;
 const displaySrc = isVariant ? `${base}-400w.webp` : img;
 ---
 
-<li
-  class="tl-entry"
-  data-type={item.type}
-  data-tl-hidden={hidden ? "true" : undefined}
-  data-tl-rail-end={railEnd ? "" : undefined}
->
-  <div class="tl-marker" aria-hidden="true">
-    <span class="tl-dot"></span>
+<li class="tl-entry" data-type={item.type}>
+  <div class="tl-meta">
+    <time class="tl-date" datetime={dateTimeAttr}>{dateLabel}</time>
+    <span class="tl-badge">{TYPE_LABEL[item.type]}</span>
   </div>
 
   <div class="tl-content">
-    <div class="tl-meta">
-      <span class="tl-badge">{TYPE_LABEL[item.type]}</span>
-      <time class="tl-date" datetime={dateTimeAttr}>{dateLabel}</time>
-    </div>
 
     <h3 class="tl-title">
       {item.link ? (
@@ -112,81 +102,45 @@ const displaySrc = isVariant ? `${base}-400w.webp` : img;
 <style>
   .tl-entry {
     display: grid;
-    grid-template-columns: 22px 1fr;
-    gap: 16px;
-    padding-bottom: 32px;
+    grid-template-columns: 1fr;
+    gap: 6px 24px;
+    padding: 18px 0;
+    border-top: 1px dashed var(--line);
   }
-  /* Continuous vertical rail behind the dots. */
-  .tl-marker {
-    position: relative;
-  }
-  .tl-marker::before {
-    content: "";
-    position: absolute;
-    left: 9px;
-    top: 7px;
-    height: 100%;
-    width: 2px;
-    background: var(--line);
-  }
-  .tl-entry:last-child .tl-marker::before { height: 7px; }
-  /* Collapsed state: the last visible entry trims its rail to the dot. */
-  .tl-entry[data-tl-rail-end] .tl-marker::before { height: 7px; }
-  .tl-entry[data-tl-hidden] { display: none; }
-  .tl-dot {
-    position: absolute;
-    left: 2px;
-    top: 0;
-    width: 14px;
-    height: 14px;
-    background: var(--bg);
-    border: 2px solid var(--fg);
-  }
-  .tl-entry[data-type="work"] .tl-dot { background: var(--fg); }
-
-  .tl-content { min-width: 0; }
   .tl-meta {
     display: flex;
-    align-items: center;
-    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .tl-badge {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 2px solid var(--border);
-    padding: 2px 8px;
-    color: var(--fg);
-  }
-  .tl-date {
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    align-items: baseline;
+    gap: 4px 12px;
+    font-size: 0.8rem;
     color: var(--muted);
   }
+  .tl-badge { text-transform: lowercase; }
+  .tl-badge::before { content: "["; content: "[" / ""; }
+  .tl-badge::after { content: "]"; content: "]" / ""; }
+  .tl-entry[data-type="work"] .tl-badge { color: var(--fg); font-weight: 700; }
+
+  .tl-content { min-width: 0; }
   .tl-title {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    font-weight: 700;
-    word-break: break-word;
+    font-size: 1.05rem;
+    line-height: 1.3;
+    font-weight: 800;
+    overflow-wrap: anywhere;
   }
   .tl-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  .tl-link:hover, .tl-link:focus-visible { text-decoration: underline; outline: none; }
-  .tl-arrow { display: inline-flex; flex-shrink: 0; color: var(--muted); }
-  .tl-link:hover .tl-arrow, .tl-link:focus-visible .tl-arrow { color: var(--fg); }
+  .tl-link:hover { text-decoration-thickness: 2px; }
+  .tl-arrow { display: inline-flex; flex-shrink: 0; }
 
   .tl-org {
-    margin-top: 4px;
-    font-size: 0.9rem;
+    margin-top: 2px;
+    font-size: 0.85rem;
     color: var(--muted);
   }
   /* Media row: small thumbnail (projects) sits left of the text. */
@@ -194,7 +148,7 @@ const displaySrc = isVariant ? `${base}-400w.webp` : img;
     display: flex;
     gap: 16px;
     align-items: flex-start;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .tl-text { flex: 1; min-width: 0; }
   .tl-thumb-wrap {
@@ -212,28 +166,28 @@ const displaySrc = isVariant ? `${base}-400w.webp` : img;
     display: block;
   }
   .tl-desc {
-    margin-top: 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--muted-strong);
   }
   .tl-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px 14px;
     list-style: none;
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     padding: 0;
+  }
+  .tl-tag {
+    font-size: 0.78rem;
+    color: var(--muted);
   }
   @media (max-width: 480px) {
     .tl-body { flex-direction: column; }
     .tl-thumb-wrap { flex-basis: auto; width: 100%; max-width: 220px; }
   }
-  .tl-tag {
-    font-size: 0.74rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    border: 1px solid var(--muted);
-    color: var(--muted);
-    padding: 3px 8px;
+  @media (min-width: 640px) {
+    .tl-entry { grid-template-columns: 9rem 1fr; }
+    .tl-meta { flex-direction: column; gap: 2px; padding-top: 3px; }
   }
 </style>

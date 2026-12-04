@@ -105,7 +105,6 @@ export default function Technology() {
       ))}
       <style>{`
         .tech-wrap {
-          margin-top: 1.5rem;
           display: flex;
           flex-direction: column;
           gap: 1.75rem;
@@ -115,28 +114,24 @@ export default function Technology() {
           align-items: baseline;
           justify-content: space-between;
           gap: 12px;
-          padding-bottom: 10px;
+          padding-bottom: 8px;
           margin-bottom: 14px;
-          border-bottom: 2px solid var(--border);
+          border-bottom: 1px dashed var(--line);
           color: var(--fg);
-          letter-spacing: 0.02em;
         }
         .tech-head-label {
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: 1.05rem;
-          letter-spacing: -0.01em;
+          font-weight: 800;
+          font-size: 0.95rem;
+          text-transform: uppercase;
         }
         .tech-head-count {
-          font-family: var(--font-display);
-          font-size: 0.95rem;
-          font-weight: 700;
-          color: var(--muted-strong);
+          font-size: 0.85rem;
+          color: var(--muted);
         }
         .tech-pills {
           display: flex;
           flex-wrap: wrap;
-          gap: 10px;
+          gap: 8px;
           list-style: none;
           margin: 0;
           padding: 0;
@@ -145,14 +140,13 @@ export default function Technology() {
         .tech-pill {
           display: inline-flex;
           align-items: center;
-          gap: 9px;
-          padding: 9px 14px;
+          gap: 8px;
+          padding: 7px 12px;
           background: transparent;
           color: var(--fg);
-          border: 1.5px solid var(--border);
+          border: 2px solid var(--border);
           text-decoration: none;
           line-height: 1;
-          transition: background 0.15s ease, color 0.15s ease;
         }
         a.tech-pill { cursor: pointer; }
         a.tech-pill:hover,
@@ -162,8 +156,8 @@ export default function Technology() {
           outline: none;
         }
         a.tech-pill:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
-        .tech-pill-icon { font-size: 20px; flex-shrink: 0; }
-        .tech-pill-icon--img { width: 20px; height: 20px; object-fit: contain; display: block; }
+        .tech-pill-icon { font-size: 18px; flex-shrink: 0; }
+        .tech-pill-icon--img { width: 18px; height: 18px; object-fit: contain; display: block; }
         /* Invert the Elysia bitmap on pill hover so it reads on the dark fill. */
         a.tech-pill:hover .tech-pill-icon--img,
         a.tech-pill:focus-visible .tech-pill-icon--img { filter: invert(1); }
@@ -177,17 +171,8 @@ export default function Technology() {
         :root[data-theme="light"] .tech-elysia-light { display: block; }
         :root[data-theme="light"] .tech-elysia-dark { display: none; }
         .tech-pill-name {
-          font-size: 0.88rem;
+          font-size: 0.85rem;
           font-weight: 500;
-          letter-spacing: 0.01em;
-        }
-        @media (min-width: 768px) {
-          .tech-head-label { font-size: 1.15rem; }
-          .tech-head-count { font-size: 1.05rem; }
-          .tech-pill { padding: 10px 16px; }
-          .tech-pill-icon { font-size: 22px; }
-          .tech-pill-icon--img { width: 22px; height: 22px; }
-          .tech-pill-name { font-size: 0.92rem; }
         }
       `}</style>
     </div>
