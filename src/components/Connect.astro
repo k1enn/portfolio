@@ -128,7 +128,8 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
 
   .contact-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    /* auto-fit collapses empty tracks, so any number of socials fills the row */
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     border-top: 2px solid var(--border);
     border-left: 2px solid var(--border);
   }
@@ -173,11 +174,7 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
   .contact-card:hover .contact-handle,
   .contact-card:focus-visible .contact-handle { color: inherit; }
   @media (min-width: 640px) {
-    .contact-grid { grid-template-columns: repeat(3, 1fr); }
     .contact-card { padding: 18px; min-height: 128px; }
     .contact-icon { font-size: 32px; }
-  }
-  @media (min-width: 768px) {
-    .contact-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>

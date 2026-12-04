@@ -13,16 +13,14 @@
       "label": "GitHub",
       "handle": "@k1enn",
       "url": "https://github.com/k1enn",
-      "icon": "FaGithub",
-      "footer": true
+      "icon": "FaGithub"
     },
     {
       "key": "linkedin",
       "label": "LinkedIn",
       "handle": "@k1enn",
       "url": "https://linkedin.com/in/k1enn",
-      "icon": "FaLinkedin",
-      "footer": true
+      "icon": "FaLinkedin"
     }
   ]
 }

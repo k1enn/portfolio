@@ -337,8 +337,6 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   .term-hint.on { opacity: 1; visibility: visible; }
   /* Tabbed mode owns the overscroll: no pull-to-refresh or bounce fighting the pull. */
   :global(html:has(.term[data-tabbed])), .term[data-tabbed] .term-panes > :global([role="tabpanel"]) { overscroll-behavior-y: contain; }
-  /* Full-width window: cap long text and lists at a readable column. */
-  .term:not([data-tabbed]) .term-panes > :global(*) { max-width: var(--measure); }
   .term-title a { text-decoration: none; }
   .term-title a:hover, .term-title a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
   .term-bar :focus-visible { outline-color: currentColor; }
@@ -397,12 +395,23 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   @keyframes slide { from { transform: translateY(var(--slide)); opacity: 0.4; } }
 
   @media (min-width: 768px) {
-    /* Column beside the panes on every page; it stays put while a long page scrolls. */
+    /* Title bar and the column beside the panes stay put while a long page scrolls; fixed bar height lets the column stack under it.
+       The bar carries the window's top border, so it starts at 0 and never shifts when scrolling starts. */
+    :global(html) { scroll-padding-top: 41px; }
+    .term { border-top: 0; }
+    .term-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 41px;
+      border-top: 3px solid var(--border);
+    }
     .term-body {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
     }
     .term-tabs {
+      top: 41px;
       flex-direction: column;
       align-self: start;
       border-bottom: 0;

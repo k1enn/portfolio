@@ -1,13 +1,3 @@
----
-import { SOCIAL_ICONS } from "../utils/social-icons.jsx";
-import profile from "../data/profile.json";
-
-const YEAR = new Date().getFullYear();
-const SOCIALS = profile.socials
-  .filter((s) => s.footer)
-  .map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.icon] }));
----
-
 <footer class="site-footer">
   <div>
     <section class="footer-game-wrap" aria-label="Dinosaur game">
@@ -17,26 +7,6 @@ const SOCIALS = profile.socials
         </div>
       </div>
     </section>
-
-    <div class="footer-meta">
-      <span class="footer-copy">{profile.name} · © {YEAR}</span>
-      <ul class="footer-socials">
-        {SOCIALS.map(({ url, Icon, label }) => (
-          <li>
-            <a
-              class="footer-social"
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${label} (opens in new tab)`}
-            >
-              <Icon aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <span class="footer-built">Built with Astro</span>
-    </div>
   </div>
 
   <img id="offline-resources-1x" data-sprite="/trex/sprite-1x.png" alt="" hidden aria-hidden="true" />
@@ -97,45 +67,6 @@ const SOCIALS = profile.socials
   }
   .footer-game-wrap {
     padding-top: 0.5rem;
-  }
-  .footer-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 18px;
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px dashed var(--line);
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .footer-copy { color: var(--muted-strong); font-weight: 500; }
-  .footer-built { margin-left: auto; }
-  .footer-socials {
-    display: flex;
-    gap: 8px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .footer-social {
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--border);
-    color: var(--fg);
-  }
-  .footer-social:hover,
-  .footer-social:focus-visible {
-    background: var(--fg);
-    color: var(--bg);
-    outline: none;
-  }
-  .footer-social svg { width: 16px; height: 16px; }
-  @media (max-width: 480px) {
-    .footer-built { margin-left: 0; width: 100%; }
   }
   .interstitial-wrapper {
     width: 100%;

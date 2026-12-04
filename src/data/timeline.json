@@ -27,7 +27,6 @@
     "end": "present",
     "description": "A human resource management system built with Next.js, featuring employee management, attendance tracking, and performance evaluation functionalities.",
     "image": "/images/hrm.webp",
-    "link": "https://www.ctld.site/",
     "tags": ["NextJS", "DrizzleORM", "ElysiaJS", "Cloudflare", "CI/CD"]
   },
   {
@@ -37,7 +36,6 @@
     "end": "2026-4",
     "description": "Prototype of blockchain e-learning platform featuring course management, quizzes, XP/leveling system, project collaboration, and real-time leaderboards. Built with Next.js 15 and Supabase.",
     "image": "/images/hilu.webp",
-    "link": "https://hilu-learn-agy.pages.dev/",
     "tags": ["NFT", "Blockchain", "Solana", "NextJS", "Supabase"]
   },
   {
@@ -48,7 +46,6 @@
     "end": "present",
     "description": "As team leader with four fresher developers, I built this project to help the company manage its money flow. Track and manage financial transactions, generate reports, and gain insights into the company's financial health.",
     "image": "/images/quan-ly-seller.webp",
-    "link": "https://quan-ly-seller-ctld-frontend.pages.dev",
     "tags": ["NextJS", "Cloudflare", "CI/CD", "Team Work"]
   },
   {
@@ -59,7 +56,6 @@
     "end": "present",
     "description": "My first actual project, built for my company to manage clothing templates. Create, edit, and organize clothing templates with a user-friendly interface.",
     "image": "/images/quan-ly-designer.webp",
-    "link": "https://quan-ly-designer-ctld-frontend-etb.pages.dev/",
     "tags": ["Frontend", "Responsive", "Javascript"]
   },
 

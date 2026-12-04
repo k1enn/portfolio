@@ -1,6 +1,5 @@
 /* Long-form article styling. */
 .prose {
-  max-width: var(--measure);
   font-size: 1.05rem;
   line-height: 1.7;
   color: var(--fg);
@@ -43,6 +42,7 @@
 
 .prose img {
   display: block;
+  margin-inline: auto;
   max-width: 100%;
   height: auto;
   border: 2px solid var(--border);
