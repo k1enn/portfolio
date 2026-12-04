@@ -157,19 +157,8 @@ const profilePageSchema = {
     <link rel="me" href="https://github.com/k1enn" />
     <link rel="me" href="https://linkedin.com/in/k1enn" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-      />
+      <style>@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(/fonts/jetbrains-mono-latin.woff2) format("woff2"); }</style>
     </noscript>
 
     <script is:inline>
@@ -181,6 +170,16 @@ const profilePageSchema = {
           }
         } catch (e) {}
       })();
+      // Fetch images and the web font only after `load`, so `load` waits on the HTML alone.
+      addEventListener("load", function () {
+        document.querySelectorAll("img[data-src]").forEach(function (img) {
+          if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+          img.src = img.dataset.src;
+        });
+        new FontFace("JetBrains Mono", "url(/fonts/jetbrains-mono-latin.woff2)", { weight: "100 800" })
+          .load()
+          .then(function (f) { document.fonts.add(f); }, function () {});
+      });
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />

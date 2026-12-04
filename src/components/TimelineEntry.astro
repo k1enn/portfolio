@@ -72,11 +72,10 @@ const displaySrc = isVariant ? `${base}-400w.webp` : img;
         <div class="tl-thumb-wrap">
           <img
             class="tl-thumb"
-            src={displaySrc}
-            srcset={srcset}
+            data-src={displaySrc}
+            data-srcset={srcset}
             sizes={sizes}
             alt={`${item.title} preview`}
-            loading="lazy"
             decoding="async"
             width="400"
             height="225"

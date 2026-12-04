@@ -53,13 +53,15 @@ function TechIcon({ name }) {
       <>
         <img
           className="tech-pill-icon tech-pill-icon--img tech-elysia-light"
-          src="https://api.iconify.design/skill-icons:elysia-light.svg"
+          data-src="/images/elysia-light.svg"
+          loading="lazy"
           alt=""
           aria-hidden="true"
         />
         <img
           className="tech-pill-icon tech-pill-icon--img tech-elysia-dark"
-          src="https://api.iconify.design/skill-icons:elysia-dark.svg"
+          data-src="/images/elysia-dark.svg"
+          loading="lazy"
           alt=""
           aria-hidden="true"
         />

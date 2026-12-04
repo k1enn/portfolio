@@ -39,8 +39,8 @@ const SOCIALS = profile.socials
     </div>
   </div>
 
-  <img id="offline-resources-1x" src="/trex/sprite-1x.png" alt="" hidden aria-hidden="true" />
-  <img id="offline-resources-2x" src="/trex/sprite-2x.png" alt="" hidden aria-hidden="true" />
+  <img id="offline-resources-1x" data-sprite="/trex/sprite-1x.png" alt="" hidden aria-hidden="true" />
+  <img id="offline-resources-2x" data-sprite="/trex/sprite-2x.png" alt="" hidden aria-hidden="true" />
 </footer>
 
 <script is:inline>
@@ -51,6 +51,8 @@ const SOCIALS = profile.socials
     var load = function () {
       if (loaded) return;
       loaded = true;
+      // Sprites go first: trex.js reads .complete, which is true on an <img> with no src.
+      document.querySelectorAll("img[data-sprite]").forEach(function (img) { img.src = img.dataset.sprite; });
       var s = document.createElement("script");
       s.src = "/trex/trex.js";
       s.async = true;
