@@ -9,7 +9,7 @@ const SOCIALS = profile.socials
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
+  <div>
     <section class="footer-game-wrap" aria-label="Dinosaur game">
       <div id="main-frame-error" class="interstitial-wrapper" tabindex="0">
         <div id="main-content">
@@ -39,8 +39,8 @@ const SOCIALS = profile.socials
     </div>
   </div>
 
-  <img id="offline-resources-1x" src="/trex/sprite-1x.png" alt="" hidden aria-hidden="true" />
-  <img id="offline-resources-2x" src="/trex/sprite-2x.png" alt="" hidden aria-hidden="true" />
+  <img id="offline-resources-1x" data-sprite="/trex/sprite-1x.png" alt="" hidden aria-hidden="true" />
+  <img id="offline-resources-2x" data-sprite="/trex/sprite-2x.png" alt="" hidden aria-hidden="true" />
 </footer>
 
 <script is:inline>
@@ -51,6 +51,8 @@ const SOCIALS = profile.socials
     var load = function () {
       if (loaded) return;
       loaded = true;
+      // Sprites go first: trex.js reads .complete, which is true on an <img> with no src.
+      document.querySelectorAll("img[data-sprite]").forEach(function (img) { img.src = img.dataset.sprite; });
       var s = document.createElement("script");
       s.src = "/trex/trex.js";
       s.async = true;
@@ -90,11 +92,8 @@ const SOCIALS = profile.socials
 
 <style>
   .site-footer {
-    background: var(--bg);
     color: var(--fg);
-    border-top: 1px solid var(--line);
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    margin-top: 3rem;
   }
   .footer-game-wrap {
     padding-top: 0.5rem;
@@ -106,9 +105,8 @@ const SOCIALS = profile.socials
     gap: 12px 18px;
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.82rem;
-    letter-spacing: 0.02em;
+    border-top: 1px dashed var(--line);
+    font-size: 0.8rem;
     color: var(--muted);
   }
   .footer-copy { color: var(--muted-strong); font-weight: 500; }
@@ -126,9 +124,8 @@ const SOCIALS = profile.socials
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--border);
+    border: 2px solid var(--border);
     color: var(--fg);
-    transition: background 0.15s ease, color 0.15s ease;
   }
   .footer-social:hover,
   .footer-social:focus-visible {
@@ -149,9 +146,6 @@ const SOCIALS = profile.socials
     overflow: hidden;
   }
   #main-content { display: none; }
-  @media (min-width: 768px) {
-    .site-footer { padding-top: 2.5rem; padding-bottom: 2.5rem; }
-  }
 </style>
 
 <style is:global>

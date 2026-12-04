@@ -1,0 +1,109 @@
+---
+import profile from "../data/profile.json";
+
+// `man k1en` page built from profile.json. SEE ALSO lists every social.
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
+---
+
+<header id="home" role="banner" class="hero">
+  <p class="prompt" aria-hidden="true"><span class="ps1">~ $</span><span class="type" style="--n:6">whoami</span></p>
+  <h1 class="hero-name">{profile.name}</h1>
+  <p class="hero-label">{profile.headline}</p>
+
+  <p class="prompt hero-man" aria-hidden="true"><span class="ps1">~ $</span><span class="type type-2" style="--n:8">man k1en</span></p>
+  <div class="man-bar" aria-hidden="true"><span>K1EN(1)</span><span class="man-bar-mid">User Commands</span><span>K1EN(1)</span></div>
+  <dl class="man">
+    <dt>NAME</dt>
+    <dd>k1en: {profile.headline}</dd>
+    <dt>DESCRIPTION</dt>
+    <dd>{profile.bio}</dd>
+    <dt>SEE ALSO</dt>
+    <dd>
+      <ul class="man-links">
+        {profile.socials.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} ${host(s.url)} (opens in new tab)`}>{host(s.url)}(1)</a>
+          </li>
+        ))}
+      </ul>
+    </dd>
+  </dl>
+</header>
+
+<style>
+  .hero-name {
+    font-weight: 800;
+    font-size: clamp(2.6rem, 11vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+  }
+  .hero-label {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 12px;
+    background: var(--fg);
+    color: var(--surface);
+    font-size: 0.9rem;
+    text-transform: lowercase;
+  }
+  .hero-man { margin-top: 2.5rem; }
+  .man-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 5px 12px;
+    background: var(--fg);
+    color: var(--surface);
+    font-size: 0.85rem;
+  }
+  .man {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px 24px;
+    margin: 18px 0 0;
+    line-height: 1.6;
+  }
+  .man dt { font-weight: 800; }
+  .man dd { margin: 0 0 14px; color: var(--muted-strong); min-width: 0; }
+  .man-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .man-links a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .man-links a:hover { text-decoration-thickness: 2px; }
+
+  /* Typed command: full text stays in the DOM, width reveals it in steps. */
+  .type {
+    display: inline-block;
+    vertical-align: bottom;
+    overflow: hidden;
+    white-space: nowrap;
+    width: calc(var(--n) * 1ch);
+    animation: type 0.5s steps(var(--n)) 0.1s both;
+  }
+  .type-2 { animation-delay: 0.7s; }
+  /* Type on first load only; after a tab switch (data-dir on the window) the text just shows. */
+  :global(.term[data-dir]) .type { animation: none; }
+  @keyframes type { from { width: 0; } }
+
+  @media (max-width: 479px) {
+    .man-bar-mid { display: none; }
+  }
+  @media (min-width: 640px) {
+    .man { grid-template-columns: 9rem 1fr; }
+    .man dd { margin-bottom: 10px; }
+  }
+</style>

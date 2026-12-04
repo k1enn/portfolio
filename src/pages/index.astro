@@ -1,48 +1,38 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Navbar from "../components/Navbar.astro";
-import Header from "../components/Header.jsx";
+import Terminal from "../components/Terminal.astro";
+import Header from "../components/Header.astro";
 import Technology from "../components/Technology.jsx";
 import SectionHeading from "../components/SectionHeading.astro";
 import Connect from "../components/Connect.astro";
 import ExperienceFeed from "../components/ExperienceFeed.astro";
 import ProjectsFeed from "../components/ProjectsFeed.astro";
-import RecentWriting from "../components/RecentWriting.astro";
 import Footer from "../components/Footer.astro";
+import PostList from "../components/PostList.astro";
 ---
 
 <Layout>
-  <Navbar />
-  <main>
-    <Header />
+  <main class="page">
+    <Terminal home>
+      <Header />
 
-    <ExperienceFeed />
+      <ProjectsFeed />
 
-    <ProjectsFeed />
+      <ExperienceFeed />
 
-    <RecentWriting />
-
-    <section id="tech" aria-labelledby="tech-heading" class="tech-section">
-      <div class="container">
-        <SectionHeading id="tech-heading" index={4}>Tech</SectionHeading>
+      <section id="tech" aria-labelledby="tech-heading" class="section">
+        <SectionHeading id="tech-heading" cmd="ls">Tech</SectionHeading>
         <Technology />
-      </div>
-    </section>
+      </section>
 
-    <Connect />
+      <section id="blog" aria-labelledby="blog-heading" class="section">
+        <SectionHeading id="blog-heading" cmd="ls -l">Blog</SectionHeading>
+        <PostList />
+      </section>
 
-    <Footer />
+      <Connect>
+        <Footer />
+      </Connect>
+    </Terminal>
   </main>
 </Layout>
-
-<style>
-  .tech-section {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-  }
-  @media (min-width: 768px) {
-    .tech-section { padding-top: 4.5rem; padding-bottom: 4.5rem; }
-  }
-</style>

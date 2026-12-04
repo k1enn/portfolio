@@ -7,9 +7,8 @@ const EMAIL = profile.email;
 const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.icon] }));
 ---
 
-<section id="contact" aria-labelledby="contact-heading" class="contact-section">
-  <div class="container">
-    <SectionHeading id="contact-heading" index={5}>Contact</SectionHeading>
+<section id="contact" aria-labelledby="contact-heading" class="section">
+    <SectionHeading id="contact-heading" cmd="open">Contact</SectionHeading>
 
     <a
       class="email-cta"
@@ -54,27 +53,22 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
         ))
       }
     </div>
-  </div>
+
+    <slot />
 </section>
 
 <style>
-  .contact-section {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-  }
   .email-cta {
     display: flex;
     align-items: stretch;
     justify-content: space-between;
     gap: 16px;
-    width: 100%;
     padding: 18px;
-    background: var(--bg);
+    background: var(--surface);
     color: var(--fg);
     border: 2px solid var(--border);
-    margin-bottom: 1.75rem;
+    box-shadow: 6px 6px 0 var(--border);
+    margin: 0 6px 1.75rem 0;
     transition: background 120ms ease, color 120ms ease;
   }
   .email-cta:hover, .email-cta:focus-visible {
@@ -90,23 +84,19 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
     min-width: 0;
   }
   .email-eyebrow {
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .email-cta:hover .email-eyebrow,
   .email-cta:focus-visible .email-eyebrow { color: var(--bg); }
   .email-headline {
-    font-family: var(--font-display);
     font-size: clamp(1.75rem, 5vw, 2.75rem);
     line-height: 0.95;
-    letter-spacing: -0.04em;
-    font-weight: 700;
+    font-weight: 800;
+    text-transform: uppercase;
   }
   .email-address {
     font-size: 0.85rem;
-    letter-spacing: 0.04em;
     word-break: break-all;
   }
   .email-cta-right {
@@ -116,18 +106,9 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
     align-items: flex-end;
     flex-shrink: 0;
   }
-  .email-icon { font-size: 36px; }
-  .email-arrow {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-  }
+  .email-arrow { font-size: 0.85rem; }
   @media (min-width: 640px) {
     .email-cta { padding: 24px 28px; }
-    .email-icon { font-size: 44px; }
-  }
-  @media (min-width: 768px) {
-    .email-cta { padding: 28px 32px; margin-bottom: 2rem; }
-    .email-icon { font-size: 52px; }
   }
 
   .contact-divider {
@@ -138,21 +119,18 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
   }
   .contact-divider-line {
     flex: 1;
-    height: 2px;
-    background: var(--border);
+    border-top: 1px dashed var(--line);
   }
   .contact-divider-text {
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    font-size: 0.8rem;
     color: var(--muted);
   }
 
   .contact-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-    background: var(--surface);
+    border-top: 2px solid var(--border);
+    border-left: 2px solid var(--border);
   }
   .contact-card {
     display: flex;
@@ -164,14 +142,13 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
     min-height: 112px;
     background: var(--surface);
     color: var(--fg);
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    transition: background 0.15s ease;
+    border-right: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
   }
   .contact-card:hover, .contact-card:focus-visible {
-    background: var(--surface-hover);
+    background: var(--fg);
+    color: var(--bg);
     outline: none;
-    text-decoration: none;
   }
   .contact-top {
     width: 100%;
@@ -180,34 +157,27 @@ const SOCIAL_LINKS = profile.socials.map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.ic
     align-items: center;
   }
   .contact-icon { font-size: 28px; }
-  .contact-arrow {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-  }
+  .contact-arrow { font-size: 0.85rem; }
   .contact-body { display: flex; flex-direction: column; }
   .contact-label {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    font-weight: 800;
   }
   .contact-handle {
     font-size: 0.78rem;
     margin-top: 4px;
-    letter-spacing: 0.04em;
     color: var(--muted);
+    overflow-wrap: anywhere;
   }
   .contact-card:hover .contact-handle,
-  .contact-card:focus-visible .contact-handle { color: var(--fg); }
+  .contact-card:focus-visible .contact-handle { color: inherit; }
   @media (min-width: 640px) {
     .contact-grid { grid-template-columns: repeat(3, 1fr); }
     .contact-card { padding: 18px; min-height: 128px; }
     .contact-icon { font-size: 32px; }
-    .contact-label { font-size: 1.1rem; }
   }
   @media (min-width: 768px) {
-    .contact-section { padding-top: 4.5rem; padding-bottom: 4.5rem; }
     .contact-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
