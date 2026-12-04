@@ -191,7 +191,7 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
           if (img.dataset.srcset) img.srcset = img.dataset.srcset;
           img.src = img.dataset.src;
         });
-        new FontFace("JetBrains Mono", "url(/fonts/jetbrains-mono-latin.woff2)", { weight: "100 800" })
+        new FontFace("JetBrains Mono", "url(/fonts/jetbrains-mono-latin.woff2)", { weight: "100 800", display: "swap" })
           .load()
           .then(function (f) { document.fonts.add(f); }, function () {});
       });

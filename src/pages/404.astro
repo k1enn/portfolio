@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Terminal from "../components/Terminal.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+
+// Its presence makes Cloudflare Pages answer unknown paths with a real 404, not the home page.
+---
+
+<Layout title="404 — Not found" description="This page does not exist.">
+  <main class="page">
+    <Terminal path="~/404">
+      <SectionHeading as="h1" cmd="cat">Not found</SectionHeading>
+      <p class="out-muted">No such file or directory. <a href="/">cd ~</a></p>
+    </Terminal>
+  </main>
+</Layout>

@@ -5,7 +5,7 @@ import profile from "../data/profile.json";
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 ---
 
-<header id="home" role="banner" class="hero">
+<section id="home" class="hero">
   <p class="prompt" aria-hidden="true"><span class="ps1">~ $</span><span class="type" style="--n:6">whoami</span></p>
   <h1 class="hero-name">{profile.name}</h1>
   <p class="hero-label">{profile.headline}</p>
@@ -28,7 +28,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
       </ul>
     </dd>
   </dl>
-</header>
+</section>
 
 <style>
   .hero-name {
