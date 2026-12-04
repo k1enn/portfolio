@@ -22,6 +22,7 @@ const posts = await getCollection("blog", ({ data }) => (import.meta.env.PROD ? 
     <Terminal path="~/blog">
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>
       <p class="out-muted">{blog.description}</p>
+      {import.meta.env.DEV && <p class="out-muted"><a href="/__write#new">+ write a new post</a></p>}
 
       <PostList />
     </Terminal>

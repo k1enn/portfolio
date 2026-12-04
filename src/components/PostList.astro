@@ -1,6 +1,7 @@
 ---
 // All posts, newest first, as PostCard rows. Used by /blog and the home blog tab.
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
 import PostCard from "./PostCard.astro";
 
 // Drafts are hidden in production builds, shown in dev.
@@ -8,27 +9,30 @@ const posts = (await getCollection("blog", ({ data }) =>
   import.meta.env.PROD ? !data.draft : true
 )).sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-// First image in a post body: <img src="..."> or markdown ![](...), whichever comes first.
-function firstImage(body = "") {
-  const html = body.match(/<img[^>]*?\ssrc=["']([^"']+)["']/i);
-  const md = body.match(/!\[[^\]]*\]\(([^)\s]+)/);
-  const cands = [html, md].filter(Boolean).sort((a, b) => a.index - b.index);
-  return cands[0]?.[1];
+// Post images live next to the posts, so a thumb needs the built asset, not the raw "./images/x.png" path.
+const blogImages = import.meta.glob<{ default: ImageMetadata }>("../content/blog/images/*", { eager: true });
+
+// First markdown image in a post body, as a 400w webp (thumbs render at most 320px wide).
+async function firstImage(body = "") {
+  const src = body.match(/!\[[^\]]*\]\(([^)\s]+)/)?.[1];
+  const local = src && blogImages[src.replace("./", "../content/blog/")];
+  return local ? (await getImage({ src: local.default, width: 400 })).src : src;
 }
+const thumbs = await Promise.all(posts.map((post) => firstImage(post.body)));
 ---
 
 {posts.length === 0 ? (
   <p class="out-muted">No posts yet. Check back soon.</p>
 ) : (
   <div class="blog-list">
-    {posts.map((post) => (
+    {posts.map((post, i) => (
       <PostCard
         slug={post.id}
         title={post.data.title}
         description={post.data.description}
         publishDate={post.data.publishDate}
         tags={post.data.tags}
-        image={firstImage(post.body)}
+        image={thumbs[i]}
       />
     ))}
   </div>

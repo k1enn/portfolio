@@ -29,14 +29,7 @@ Home internet in Vietnam sits behind CGNAT, so the box has no reachable
 public IP. The plan was Cloudflare Tunnel to get it online and Cloudflare
 Access to lock the UI. This is also the part that killed the lab later.
 
-<img
-  src="/images/glitchtip-flow.webp"
-  srcset="/images/glitchtip-flow-400w.webp 400w, /images/glitchtip-flow-800w.webp 800w, /images/glitchtip-flow.webp 1280w"
-  sizes="(max-width: 680px) 100vw, 680px"
-  alt="GlitchTip request flow: 3 apps send events through Cloudflare Access and Tunnel to GlitchTip on the homelab VM, alerts go to Discord"
-  loading="lazy"
-  decoding="async"
-/>
+![GlitchTip request flow: 3 apps send events through Cloudflare Access and Tunnel to GlitchTip on the homelab VM, alerts go to Discord](./images/glitchtip-flow.png)
 
 ## The VM template I could not log in to
 

@@ -9,14 +9,7 @@ draft: false
 #### Suddenly
 Stepping onto the stage as a first-time speaker at AWS Community Day was an incredible experience, but the journey there was wild. It all started when Danh Hoang Hieu Nghi suddenly invited me to speak at the event.
 
-<img
-  src="/images/me-on-stage.webp"
-  srcset="/images/me-on-stage-400w.webp 400w, /images/me-on-stage-800w.webp 800w, /images/me-on-stage.webp 1280w"
-  sizes="(max-width: 680px) 100vw, 680px"
-  alt="Me presenting on stage at AWS Community Day"
-  loading="lazy"
-  decoding="async"
-/>
+![Me presenting on stage at AWS Community Day](./images/me-on-stage.jpg)
 
 To be honest, I was really stressed out. I had a huge workload at my company, including 4-5 pull requests (PRs) that I had to double-check and resolve conflicts for, plus I had to prepare for this presentation.
 
@@ -74,14 +67,7 @@ You as me **why** it happened? **I don't know**, but follow YAGNI this pretty de
 #### Result
 But hard work pays off—everything went smoothly! Presenting alongside Minh Thọ was incredibly rewarding. We shared the very first steps of our First Cloud AI Journey (FCAJ) and how to tackle the challenges of building a scalable project.
 
-<img
-  src="/images/core-team-pic.webp"
-  srcset="/images/core-team-pic-400w.webp 400w, /images/core-team-pic-800w.webp 800w, /images/core-team-pic.webp 1280w"
-  sizes="(max-width: 680px) 100vw, 680px"
-  alt="The FCAJ core team at the AWS office"
-  loading="lazy"
-  decoding="async"
-/>
+![The FCAJ core team at the AWS office](./images/core-team-pic.jpg)
 
 Being in the audience was just as valuable as speaking. I learned so much from the other sessions:
 
@@ -95,11 +81,4 @@ I want to give my utmost respect and thanks to all the speakers for sharing thei
 
 This is just the beginning of our FCAJ, and I am so excited to keep building, learning, and sharing with this amazing community!
 
-<img
-  src="/images/everyone-pic.webp"
-  srcset="/images/everyone-pic-400w.webp 400w, /images/everyone-pic-800w.webp 800w, /images/everyone-pic.webp 1280w"
-  sizes="(max-width: 680px) 100vw, 680px"
-  alt="Everyone at AWS Community Day"
-  loading="lazy"
-  decoding="async"
-/>
+![Everyone at AWS Community Day](./images/everyone-pic.jpg)

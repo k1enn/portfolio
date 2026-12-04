@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>write</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 200px 1fr 1fr; font: 14px system-ui, sans-serif; background: #1e1e1e; color: #ddd; }
+  nav { overflow: auto; border-right: 1px solid #333; padding: 8px; }
+  nav button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 6px; background: none; color: inherit; border: 0; cursor: pointer; }
+  nav button.on, nav button:hover { background: #333; }
+  nav .new { background: #2d4f2d; text-align: center; margin-bottom: 8px; }
+  main { display: flex; flex-direction: column; min-width: 0; }
+  header { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #333; }
+  header span { flex: 1; opacity: 0.7; }
+  textarea { flex: 1; resize: none; border: 0; padding: 12px; background: #1e1e1e; color: #ddd; font: 14px/1.6 ui-monospace, monospace; outline: none; }
+  textarea.drop { background: #243024; }
+  iframe { width: 100%; height: 100%; border: 0; border-left: 1px solid #333; background: #fff; }
+</style>
+</head>
+<body>
+<nav>
+  <button class="new" id="new">+ New post</button>
+  <div id="list"></div>
+</nav>
+<main>
+  <header><span id="status">Pick a post</span><button id="save" disabled>Save (Ctrl+S)</button></header>
+  <textarea id="md" disabled placeholder="Paste or drop images here"></textarea>
+</main>
+<iframe id="preview" title="preview"></iframe>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let slug = null;
+  let saved = "";
+  const dirty = () => slug && $("md").value !== saved;
+  const status = (t) => ($("status").textContent = t);
+
+  async function loadList() {
+    const slugs = await (await fetch("/__write/posts")).json();
+    $("list").replaceChildren(...slugs.map((s) => {
+      const b = document.createElement("button");
+      b.textContent = s;
+      b.className = s === slug ? "on" : "";
+      b.onclick = () => open(s);
+      return b;
+    }));
+    return slugs;
+  }
+
+  async function open(s, text) {
+    if (dirty() && !confirm("Drop unsaved changes?")) return false;
+    slug = s;
+    saved = text ?? (await (await fetch(`/__write/post/${s}`)).text());
+    $("md").value = saved;
+    $("md").disabled = $("save").disabled = false;
+    $("preview").src = `/blog/${s}/`;
+    history.replaceState(null, "", `#${s}`);
+    status(s);
+    loadList();
+    return true;
+  }
+
+  // Live preview: render the text box and swap it into the real post page, nothing is saved.
+  // No debounce: render on every edit, one request at a time, and catch up with the latest text after it.
+  let rendering = false, stale = false;
+  async function preview() {
+    if (rendering) return (stale = true);
+    rendering = true;
+    try { await renderPreview(); } finally {
+      rendering = false;
+      if (stale) (stale = false), preview();
+    }
+  }
+  async function renderPreview() {
+    const doc = $("preview").contentDocument;
+    const prose = doc?.querySelector(".prose");
+    if (!prose) return;
+    const r = await fetch("/__write/render", { method: "POST", body: $("md").value });
+    if (!r.ok) return status(`Preview error: ${await r.text()}`);
+    const { title, html } = await r.json();
+    prose.innerHTML = html;
+    const h1 = doc.querySelector(".post-heading");
+    if (h1 && title) h1.textContent = title;
+    status(dirty() ? `${slug} (unsaved)` : slug);
+  }
+  $("md").addEventListener("input", preview);
+  // Astro reloads the page on save or file change; reapply the unsaved text after that.
+  $("preview").addEventListener("load", () => dirty() && preview());
+
+  async function save() {
+    if (!slug) return;
+    const text = $("md").value;
+    const r = await fetch(`/__write/post/${slug}`, { method: "PUT", body: text });
+    if (!r.ok) return status(`Save failed: ${await r.text()}`);
+    saved = text;
+    status(`${slug} saved ${new Date().toLocaleTimeString()}`);
+    // New posts need a reload once Astro has picked up the file.
+    setTimeout(() => ($("preview").src = `/blog/${slug}/`), 500);
+    loadList();
+  }
+
+  $("new").onclick = async () => {
+    const s = prompt("Slug (lowercase, numbers, dashes), e.g. my-new-post");
+    if (!s) return;
+    if (!/^[a-z0-9-]+$/.test(s)) return alert("Only a-z, 0-9 and dashes");
+    if ((await loadList()).includes(s)) return alert("That post already exists");
+    const today = new Date().toISOString().slice(0, 10);
+    if (!(await open(s, ""))) return;
+    $("md").value = `---\ntitle: "New post"\ndescription: "Short summary"\npublishDate: ${today}\ntags: []\ndraft: true\n---\n\nWrite here.\n`;
+    save();
+  };
+
+  async function upload(files) {
+    for (const f of files) {
+      if (!f.type.startsWith("image/")) continue;
+      status(`Uploading ${f.name}...`);
+      const r = await fetch(`/__write/image/${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+      if (!r.ok) { status(`Upload failed: ${await r.text()}`); continue; }
+      const path = await r.text();
+      const alt = f.name.replace(/\.[^.]*$/, "").replace(/[-_]+/g, " ");
+      $("md").setRangeText(`\n![${alt}](${path})\n`, $("md").selectionStart, $("md").selectionEnd, "end");
+      status(`Added ${path}, set the alt text`);
+    }
+  }
+
+  $("md").addEventListener("paste", (e) => {
+    if (e.clipboardData.files.length) e.preventDefault(), upload(e.clipboardData.files);
+  });
+  $("md").addEventListener("dragover", (e) => (e.preventDefault(), $("md").classList.add("drop")));
+  $("md").addEventListener("dragleave", () => $("md").classList.remove("drop"));
+  $("md").addEventListener("drop", (e) => {
+    e.preventDefault();
+    $("md").classList.remove("drop");
+    upload(e.dataTransfer.files);
+  });
+  $("save").onclick = save;
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "s") e.preventDefault(), save();
+  });
+  addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
+  // Deep links from the dev-only buttons: /__write#<slug> or /__write#new.
+  const hash = location.hash.slice(1);
+  loadList().then((slugs) => (hash === "new" ? $("new").click() : slugs.includes(hash) && open(hash)));
+</script>
+</body>
+</html>

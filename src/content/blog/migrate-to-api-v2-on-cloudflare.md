@@ -16,14 +16,7 @@ old app keep serving everything not migrated yet.
 
 ## The shape
 
-<img
-  src="/images/strangler-pattern.webp"
-  srcset="/images/strangler-pattern-400w.webp 400w, /images/strangler-pattern-800w.webp 800w, /images/strangler-pattern.webp 1280w"
-  sizes="(max-width: 680px) 100vw, 680px"
-  alt="Strangler pattern diagram"
-  loading="lazy"
-  decoding="async"
-/>
+![Strangler pattern diagram](./images/strangler-pattern.webp)
 
 v1 keeps running untouched. Clients only ever talk to v2. No dual routing in the
 frontend, no path list in a CDN rule.
