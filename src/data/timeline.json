@@ -1,12 +1,12 @@
 [
   {
     "type": "work",
-    "title": "Team Lead",
+    "title": "Software Engineer",
     "org": "CTLD",
     "start": "2025-08",
     "end": "present",
-    "description": "Build internal management systems (HR, seller finance, designer tools) for the company. Led a small team of fresher developers and set up CI/CD on Cloudflare.",
-    "tags": ["NextJS", "ElysiaJS", "DrizzleORM", "Cloudflare", "Team Lead"],
+    "description": "Build internal management systems (HR, seller finance, designer tools) for the company. Set up CI/CD on Cloudflare.",
+    "tags": ["NextJS", "ElysiaJS", "DrizzleORM", "Cloudflare"],
     "link": ""
   },
   {
@@ -44,7 +44,7 @@
     "org": "CTLD",
     "start": "2025-10",
     "end": "present",
-    "description": "As team leader with four fresher developers, I built this project to help the company manage its money flow. Track and manage financial transactions, generate reports, and gain insights into the company's financial health.",
+    "description": "I built this project to help the company manage its money flow. Track and manage financial transactions, generate reports, and gain insights into the company's financial health.",
     "image": "/images/quan-ly-seller.webp",
     "tags": ["NextJS", "Cloudflare", "CI/CD", "Team Work"]
   },

@@ -30,7 +30,7 @@ const tabs: Tab[] = [
     href: "/experience/",
     label: "experience",
     path: "~/experience",
-    description: "Work and study of Trung Kien, a software engineer from Vietnam: internal company systems, leading a small team, and CI/CD on Cloudflare.",
+    description: "Work and study of Trung Kien, a software engineer from Vietnam: internal company systems and CI/CD on Cloudflare.",
   },
   {
     id: "tech",
