@@ -3,12 +3,21 @@ import Layout from "../../layouts/Layout.astro";
 import PostList from "../../components/PostList.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
+import { getCollection } from "astro:content";
 import { TABS } from "../../data/tabs";
+import { postItem } from "../../utils/post-schema";
 
 const blog = TABS.find((t) => t.id === "blog")!;
+const posts = await getCollection("blog", ({ data }) => (import.meta.env.PROD ? !data.draft : true));
 ---
 
-<Layout title={blog.title} description={blog.description}>
+<Layout
+  title={blog.title}
+  description={blog.description}
+  type={blog.schema}
+  items={posts.map(postItem)}
+  crumbs={[{ name: blog.name, path: blog.href }]}
+>
   <main class="page">
     <Terminal path="~/blog">
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>

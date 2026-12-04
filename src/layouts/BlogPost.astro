@@ -21,7 +21,9 @@ const fmt = (d: Date) =>
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<Layout title={`${title} — Trung Kien`} description={description} publishedTime={publishDate}>
+<Layout title={`${title} — Trung Kien`} description={description} article={{ headline: title, published: publishDate, modified: updatedDate, tags }}
+  crumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: `/blog/${slug}/` }]}
+>
   <main class="page">
     <Terminal path={`~/blog/${slug}.md`}>
       <article class="post">

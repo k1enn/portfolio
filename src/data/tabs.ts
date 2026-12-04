@@ -1,8 +1,13 @@
 // Site sections. Each tab has its own URL so search engines can list it as a sitelink.
-// Home renders them as tabs, other pages as links. Path shows in the title bar; title and description feed the page meta.
-export const TABS = [
+// Home renders them as tabs, other pages as links. Path shows in the title bar; name, description and schema feed the page meta.
+type PageType = "ProfilePage" | "CollectionPage" | "ContactPage";
+type Tab = { id: string; href: string; label: string; path: string; name: string; title?: string; description: string; schema: PageType };
+
+const tabs: Tab[] = [
   {
     id: "home",
+    name: "Home",
+    schema: "ProfilePage",
     href: "/",
     label: "whoami",
     path: "~",
@@ -11,42 +16,49 @@ export const TABS = [
   },
   {
     id: "projects",
+    name: "Projects",
+    schema: "CollectionPage",
     href: "/projects/",
     label: "projects",
     path: "~/projects",
-    title: "Projects — Trung Kien",
     description: "Projects by Trung Kien: internal management systems, web apps, and mobile apps built with Next.js, React, Node.js, and Flutter.",
   },
   {
     id: "experience",
+    name: "Experience",
+    schema: "ProfilePage",
     href: "/experience/",
     label: "experience",
     path: "~/experience",
-    title: "Experience — Trung Kien",
     description: "Work and study of Trung Kien, a software engineer from Vietnam: internal company systems, leading a small team, and CI/CD on Cloudflare.",
   },
   {
     id: "tech",
+    name: "Tech Stack",
+    schema: "ProfilePage",
     href: "/tech/",
     label: "tech",
     path: "~/tech",
-    title: "Tech Stack — Trung Kien",
     description: "Languages, frameworks, databases, and cloud tools Trung Kien works with, from Next.js and NestJS to PostgreSQL, AWS, and Cloudflare.",
   },
   {
     id: "blog",
+    name: "Blog",
+    schema: "CollectionPage",
     href: "/blog/",
     label: "blog",
     path: "~/blog",
-    title: "Blog — Trung Kien",
     description: "Notes on back-end development, systems, and what I learn.",
   },
   {
     id: "contact",
+    name: "Contact",
+    schema: "ContactPage",
     href: "/contact/",
     label: "contact",
     path: "~/contact",
-    title: "Contact — Trung Kien",
     description: "Reach Trung Kien by email, GitHub, LinkedIn, and other links.",
   },
 ];
+
+export const TABS = tabs.map((t) => ({ ...t, title: t.title ?? `${t.name} — Trung Kien` }));

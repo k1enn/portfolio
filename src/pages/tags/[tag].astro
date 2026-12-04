@@ -5,6 +5,7 @@ import PostCard from "../../components/PostCard.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import { slugify } from "../../utils/slugify";
+import { postItem } from "../../utils/post-schema";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog", ({ data }) =>
@@ -35,7 +36,13 @@ export async function getStaticPaths() {
 const { label, posts } = Astro.props;
 ---
 
-<Layout title={`#${label} — Trung Kien`} description={`Posts tagged ${label}.`}>
+<Layout
+  title={`#${label} — Trung Kien`}
+  description={`Posts tagged ${label}.`}
+  type="CollectionPage"
+  items={posts.map(postItem)}
+  crumbs={[{ name: "Blog", path: "/blog/" }, { name: `#${label}`, path: `/tags/${Astro.params.tag}/` }]}
+>
   <main class="page">
     <Terminal path={`~/tags/${Astro.params.tag}`}>
       <a class="back" href="/blog" aria-label="Back to all posts"><span class="ps1" aria-hidden="true">&lt;-</span>cd ..</a>
