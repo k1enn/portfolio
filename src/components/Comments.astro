@@ -19,9 +19,10 @@ const CATEGORY_ID = "DIC_kwDOSe9NG84C_PTw";
   define:vars={{ REPO, REPO_ID, CATEGORY, CATEGORY_ID }}
 >
   (function () {
-    // Theme CSS served from the current host (localhost in dev, k1en.me in prod).
-    const LIGHT = location.origin + "/giscus-light.css";
-    const DARK = location.origin + "/giscus-dark.css";
+    // Always the deployed CSS: browsers block giscus.app from fetching localhost themes.
+    // shortcut: theme edits show in dev only after deploy.
+    const LIGHT = "https://k1en.me/giscus-light.css";
+    const DARK = "https://k1en.me/giscus-dark.css";
 
     // Effective theme = explicit toggle value, else OS preference.
     const effective = () => {
