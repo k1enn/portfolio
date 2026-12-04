@@ -11,11 +11,9 @@ export interface Props {
   publishDate: Date;
   updatedDate?: Date;
   tags?: string[];
-  // Absolute og:image URL from the post body; omitted uses the site card.
-  image?: string;
 }
 
-const { title, description, publishDate, updatedDate, tags = [], image } = Astro.props;
+const { title, description, publishDate, updatedDate, tags = [] } = Astro.props;
 const { slug } = Astro.params;
 
 const fmt = (d: Date) =>
@@ -23,7 +21,7 @@ const fmt = (d: Date) =>
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<Layout title={`${title} — Trung Kien`} description={description} image={image} publishedTime={publishDate}>
+<Layout title={`${title} — Trung Kien`} description={description} publishedTime={publishDate}>
   <main class="page">
     <Terminal path={`~/blog/${slug}.md`}>
       <article class="post">
