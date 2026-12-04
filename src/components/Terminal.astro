@@ -58,7 +58,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
     )}
     <div class="term-panes">
       <slot />
-      <p class="prompt term-end" aria-hidden="true"><span class="ps1">~ $</span><span class="cursor"></span></p>
+      <div class="term-end" aria-hidden="true"><p class="prompt"><span class="ps1" aria-hidden="true">~ $</span><span class="cursor"></span></p></div>
     </div>
   </div>
   {home && <p class="term-hint" aria-hidden="true"></p>}
@@ -171,7 +171,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
           else if (dir > 0) p.scrollIntoView();
           else scrollTo(0, document.scrollingElement.scrollHeight);
         };
-        const skip = (e) => e.target.closest("input, textarea, select, canvas");
+        const skip = (e) => e.target.closest("input, textarea, select, canvas, .term-end");
 
         term.addEventListener("wheel", (e) => {
           // A gesture is a run of wheel events less than 200ms apart.
@@ -223,6 +223,9 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
 </div>
 
 <script>
+  // The shell loads when the page is idle, so it never competes with first paint (Safari has no requestIdleCallback).
+  (window.requestIdleCallback ?? setTimeout)(() => import("../scripts/shell"));
+
   type ThemeMode = "light" | "dark" | "system";
 
   const readStoredTheme = (): ThemeMode => {
@@ -299,6 +302,24 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   }
   .term-panes { padding: 20px 16px 24px; }
   .term-end { margin-top: 2.5rem; }
+  /* Shell (desktop only), built by scripts/shell.ts. */
+  .term-end .prompt { display: flex; }
+  .term-end:focus-within .ps1 { color: var(--fg); }
+  .term-end :global(.shell-out) { margin: 0 0 8px; max-height: 40vh; overflow-y: auto; font: inherit; white-space: pre-wrap; color: var(--muted-strong); }
+  .term-end :global(.shell-out:empty) { display: none; }
+  /* Offscreen output blocks skip layout and paint; auto keeps each block's last height. */
+  .term-end :global(.shell-out > div) { content-visibility: auto; contain-intrinsic-size: auto 1.6em; }
+  .term-end :global(.shell-line) { flex: 1; min-width: 0; display: grid; }
+  .term-end :global(.shell-line > *) { grid-area: 1 / 1; font: inherit; white-space: pre; overflow: hidden; }
+  .term-end :global(.shell-ghost) { color: var(--muted); pointer-events: none; }
+  .term-end :global(.shell-ghost i) { visibility: hidden; font-style: normal; }
+  .term-end :global(.shell-in) { padding: 0; border: 0; outline: 0; background: none; color: inherit; caret-color: var(--fg); }
+  .term-end :global(.shell-in::placeholder) { color: var(--muted); }
+  .term-end :global(.shell-in:focus::placeholder) { color: transparent; }
+  .term-end :global(.shell-fzf) { display: flex; flex-direction: column-reverse; margin: 0 0 8px; padding: 0; list-style: none; }
+  .term-end :global(.shell-fzf[hidden]) { display: none; }
+  .term-end :global(.shell-fzf::before) { content: attr(data-count); color: var(--muted); }
+  .term-end :global(.shell-fzf .on) { background: var(--fg); color: var(--surface); }
   /* Pull hint, pinned to the edge being pulled; the line under the text fills toward the switch. */
   .term-hint {
     position: fixed;
