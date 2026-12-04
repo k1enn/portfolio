@@ -1,7 +1,7 @@
 ---
 // Brutalist terminal window: title bar, body, trailing prompt with a blinking cursor.
 // The site column comes from TABS: on `home` each entry is a tab for the slotted section with the same id,
-// elsewhere a link to that section on the home page. `path` is the title bar breadcrumb.
+// elsewhere a link to that tab's page. `path` is the title bar breadcrumb.
 import { TABS } from "../data/tabs";
 
 export interface Props {
@@ -48,7 +48,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
         // Off home every page is part of the blog, so blog is the current entry there.
         const here = !home && t.id === "blog";
         return (
-          <a class="term-tab" href={home ? `#${t.id}` : here ? "/blog" : `/#${t.id}`} data-path={home ? t.path : undefined} aria-current={here ? "page" : undefined}><span class="term-tab-n">{n(i)}</span> {t.label}</a>
+          <a class="term-tab" href={t.href} data-id={home ? t.id : undefined} data-path={home ? t.path : undefined} data-title={home ? t.title : undefined} aria-current={here ? "page" : undefined}><span class="term-tab-n">{n(i)}</span> {t.label}</a>
         );
       })}
     </nav>
@@ -64,12 +64,13 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   {home && <p class="term-hint" aria-hidden="true"></p>}
   {home && (
     <script is:inline>
-      // Inline so panels hide before first paint. Without JS the tabs stay plain jump links.
+      // Inline so panels hide before first paint. Without JS the tabs stay plain links to each tab's page.
       (() => {
         const term = document.currentScript.closest(".term");
         const list = term.querySelector(".term-tabs");
         const path = term.querySelector("[data-term-path]");
-        const panel = (tab) => document.getElementById(tab.hash.slice(1));
+        const panel = (tab) => document.getElementById(tab.dataset.id);
+        const bare = (p) => p.replace(/\/$/, "");
         // A section that rendered nothing (e.g. no posts) drops its tab.
         const tabs = [...list.children].filter((tab) => panel(tab) || tab.remove());
         const wide = matchMedia("(min-width: 768px)");
@@ -89,10 +90,10 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
           p.tabIndex = 0;
         }
 
-        // The active tab is the one whose panel holds the hash target; home by default.
+        // The active tab is the one whose panel holds the hash target (old /#id links), else the one at this URL; home by default.
         const show = () => {
           const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          const active = tabs.find((tab) => panel(tab).contains(target)) || tabs[0];
+          const active = tabs.find((tab) => target ? panel(tab).contains(target) : bare(tab.pathname) === bare(location.pathname)) || tabs[0];
           const prev = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
           // The new panel slides in from the side of the tab order it came from; none on first load.
           if (prev && prev !== active) term.dataset.dir = tabs.indexOf(active) > tabs.indexOf(prev) ? "down" : "up";
@@ -103,12 +104,13 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
             panel(tab).hidden = !on;
           }
           path.textContent = active.dataset.path.slice(1);
+          document.title = active.dataset.title;
           active.scrollIntoView({ block: "nearest", inline: "nearest" });
         };
         const select = (tab, push = true) => {
           if (tab.tabIndex) {
             // arrow keys replace, so Back skips tabs passed over by keyboard
-            history[push ? "pushState" : "replaceState"](null, "", tab.hash);
+            history[push ? "pushState" : "replaceState"](null, "", tab.href);
             show();
             // Phone: page scrolls, so bring the new panel's start under the sticky strip.
             if (scrollY) panel(tab).scrollIntoView();
@@ -130,6 +132,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
           e.preventDefault();
           select(tabs[next % n], false);
         });
+        addEventListener("popstate", show);
         addEventListener("hashchange", show);
         show();
 
@@ -162,7 +165,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
           // The gesture that switched is spent; its leftover momentum scrolls the new panel.
           acc = armed = 0;
           fill();
-          history.replaceState(null, "", tab.hash);
+          history.replaceState(null, "", tab.href);
           show();
           if (wide.matches) p.scrollTop = dir > 0 ? 0 : p.scrollHeight;
           else if (dir > 0) p.scrollIntoView();

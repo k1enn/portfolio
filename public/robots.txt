@@ -25,7 +25,7 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-# AI / LLM crawlers — allow so HR copilots can discover
+# AI / LLM crawlers
 User-agent: GPTBot
 Allow: /
 

@@ -9,9 +9,20 @@ import ExperienceFeed from "../components/ExperienceFeed.astro";
 import ProjectsFeed from "../components/ProjectsFeed.astro";
 import Footer from "../components/Footer.astro";
 import PostList from "../components/PostList.astro";
+import { TABS } from "../data/tabs";
+
+// One page per tab (/, /projects, ...) with the same content and that tab open. /blog is its own page.
+export function getStaticPaths() {
+  return TABS.filter((t) => t.id !== "blog").map((t) => ({
+    params: { tab: t.id === "home" ? undefined : t.id },
+    props: { tab: t },
+  }));
+}
+
+const { tab } = Astro.props;
 ---
 
-<Layout>
+<Layout title={tab.title} description={tab.description}>
   <main class="page">
     <Terminal home>
       <Header />

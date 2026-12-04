@@ -1,21 +1,24 @@
 ---
 import "../styles/global.css";
+import { TABS } from "../data/tabs";
 
 export interface Props {
   title?: string;
   description?: string;
-  // Absolute og:image URL. Defaults to the site image; pass null to omit it.
-  image?: string | null;
-  keywords?: string;
+  // Absolute og:image URL. Defaults to the 1200x630 site card.
+  image?: string;
+  // Set on blog posts: the page is shared as an article.
+  publishedTime?: Date;
 }
 
 const SITE_URL = "https://k1en.me";
+const CARD = `${SITE_URL}/og.png`;
 
 const {
-  title = "Hire Trung Kien — Software Engineer (Next.js, React, Node.js, NestJS, Java, .NET) | Vietnam",
-  description = "Trung Kien (k1en) — software engineer from Vietnam available for hire. Next.js, React, Node.js, NestJS, Express, Java, .NET, Flutter, PostgreSQL, MongoDB, AWS, Cloudflare. Open to junior, full-time, freelance, and remote roles. View projects, tech stack, and contact.",
-  image = `${SITE_URL}/images/hilu.png`,
-  keywords = "hire full stack developer Vietnam, Vietnamese full stack developer, full-stack developer Vietnam, Next.js developer Vietnam, React developer Vietnam, Node.js developer, NestJS developer, Java developer, .NET developer, Flutter developer, Trung Kien, Dinh Trung Kien, k1en, k1enn, junior full stack developer, freelance developer Vietnam, software engineer hire, remote developer Vietnam, ReactJS, NextJS, Astro, PostgreSQL, MongoDB, AWS, Cloudflare, NestJS, ExpressJS, ElysiaJS, DrizzleORM, TypeScript, JavaScript, portfolio",
+  title = TABS[0].title,
+  description = TABS[0].description,
+  image = CARD,
+  publishedTime,
 } = Astro.props;
 
 const canonical = Astro.url.pathname === "/" ? SITE_URL : new URL(Astro.url.pathname, SITE_URL).toString();
@@ -28,18 +31,14 @@ const personSchema = {
   "givenName": "Trung Kien",
   "familyName": "Dinh",
   "url": SITE_URL,
-  ...(image ? { "image": image } : {}),
+  "image": CARD,
   "jobTitle": "Software Engineer",
-  "description": "Software engineer from Vietnam building web and server-side systems with Next.js, React, Node.js, NestJS, Java, .NET, and Flutter. Open to hire.",
+  "description": "Software engineer from Vietnam building web and server-side systems with Next.js, React, Node.js, NestJS, Java, .NET, and Flutter.",
   "nationality": { "@type": "Country", "name": "Vietnam" },
   "address": {
     "@type": "PostalAddress",
     "addressCountry": "VN",
     "addressRegion": "Vietnam",
-  },
-  "seeks": {
-    "@type": "Demand",
-    "name": "Software engineering role (full-stack, front-end, back-end, internship, freelance, remote)",
   },
   "knowsAbout": [
     "Full-Stack Development",
@@ -84,16 +83,13 @@ const personSchema = {
     "name": "University (Computer Science, expected 2027)",
     "address": { "@type": "PostalAddress", "addressCountry": "VN" },
   },
-  "workLocation": {
-    "@type": "Place",
-    "name": "Vietnam (remote-friendly)",
-  },
 };
 
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "Trung Kien — Portfolio",
+  "name": "k1en.me",
+  "alternateName": ["Trung Kien", "k1en"],
   "url": SITE_URL,
   "author": { "@type": "Person", "name": "Trung Kien" },
   "inLanguage": "en",
@@ -114,13 +110,13 @@ const profilePageSchema = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content={keywords} />
     <meta name="author" content="Trung Kien (Dinh Trung Kien)" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-image-preview:large" />
@@ -132,25 +128,42 @@ const profilePageSchema = {
     <meta name="rating" content="general" />
     <meta name="distribution" content="global" />
 
-    <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content="Trung Kien — Portfolio" />
+    <meta property="og:site_name" content="k1en.me" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
-    {image && <meta property="og:image:alt" content="Trung Kien — Software Engineer Portfolio" />}
     <meta property="og:locale" content="en_US" />
-    <meta property="profile:first_name" content="Trung Kien" />
-    <meta property="profile:last_name" content="Dinh" />
-    <meta property="profile:username" content="k1enn" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={title} />
+    {image === CARD && (
+      <>
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </>
+    )}
+    {publishedTime ? (
+      <>
+        <meta property="og:type" content="article" />
+        <meta property="article:published_time" content={publishedTime.toISOString()} />
+        <meta property="article:author" content={SITE_URL} />
+      </>
+    ) : (
+      <>
+        <meta property="og:type" content="profile" />
+        <meta property="profile:first_name" content="Trung Kien" />
+        <meta property="profile:last_name" content="Dinh" />
+        <meta property="profile:username" content="k1enn" />
+      </>
+    )}
 
-    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {image && <meta name="twitter:image" content={image} />}
-    {image && <meta name="twitter:image:alt" content="Trung Kien — Software Engineer Portfolio" />}
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={title} />
 
-    <link rel="apple-touch-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="Trung Kien — Writing" href="/rss.xml" />

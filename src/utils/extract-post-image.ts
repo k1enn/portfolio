@@ -1,5 +1,5 @@
 // Pull image URLs out of a post body so the og:image can come from the post
-// itself instead of a hardcoded fallback. Posts with no images get no og:image.
+// itself instead of a hardcoded fallback.
 
 const SITE_URL = "https://k1en.me";
 
@@ -27,7 +27,7 @@ function toAbsolute(src: string, siteUrl: string): string {
 }
 
 // Pick one image at random from the post body, absolute-resolved.
-// Returns null when the post has no images so callers can omit og:image.
+// Returns null when the post has no images.
 export function pickRandomPostImage(body: string, siteUrl = SITE_URL): string | null {
   const images = extractPostImages(body);
   if (images.length === 0) return null;

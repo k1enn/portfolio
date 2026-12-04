@@ -38,7 +38,7 @@ const { label, posts } = Astro.props;
 <Layout title={`#${label} — Trung Kien`} description={`Posts tagged ${label}.`}>
   <main class="page">
     <Terminal path={`~/tags/${Astro.params.tag}`}>
-      <a class="back" href="/blog" aria-label="cd .., back to all posts"><span class="ps1">~ $</span>cd ..</a>
+      <a class="back" href="/blog" aria-label="Back to all posts"><span class="ps1" aria-hidden="true">&lt;-</span>cd ..</a>
       <SectionHeading as="h1" cmd="grep -l">#{label}</SectionHeading>
       <p class="out-muted">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
       <div>

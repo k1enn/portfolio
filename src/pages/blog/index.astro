@@ -3,13 +3,16 @@ import Layout from "../../layouts/Layout.astro";
 import PostList from "../../components/PostList.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
+import { TABS } from "../../data/tabs";
+
+const blog = TABS.find((t) => t.id === "blog")!;
 ---
 
-<Layout title="Writing — Trung Kien" description="Notes on back-end development, systems, and what I learn.">
+<Layout title={blog.title} description={blog.description}>
   <main class="page">
     <Terminal path="~/blog">
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>
-      <p class="out-muted">Notes on back-end development, systems, and what I learn.</p>
+      <p class="out-muted">{blog.description}</p>
 
       <PostList />
     </Terminal>

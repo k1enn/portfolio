@@ -1,15 +1,20 @@
 {
   "short_name": "k1en",
-  "name": "Trung Kien — Full-Stack Developer Portfolio",
-  "description": "Hire Trung Kien (k1en) — full-stack developer from Vietnam. Next.js, React, Node.js, NestJS, Java, .NET, Flutter, PostgreSQL, MongoDB, AWS, Cloudflare. Open to hire.",
+  "name": "Trung Kien — Software Engineer",
+  "description": "Portfolio of Trung Kien (k1en), a software engineer from Vietnam. Projects, work experience, tech stack, and notes on back-end development and systems.",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["portfolio", "developer", "software", "engineering", "business"],
+  "categories": ["portfolio", "developer", "software", "engineering"],
   "icons": [
     {
       "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
+      "sizes": "48x48 32x32 16x16",
       "type": "image/x-icon"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
   "start_url": "/",

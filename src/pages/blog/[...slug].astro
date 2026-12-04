@@ -15,7 +15,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const ogImage = pickRandomPostImage(post.body ?? "");
+// No image in the post: Layout falls back to the site card.
+const ogImage = pickRandomPostImage(post.body ?? "") ?? undefined;
 ---
 
 <BlogPost
