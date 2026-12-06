@@ -48,6 +48,14 @@
   border: 2px solid var(--border);
 }
 
+/* Opt-in smaller image: wrap the markdown image in <div class="small">. */
+.prose .small img { max-width: min(100%, 28rem); }
+
+.prose .medium img { max-width: min(100%, 32rem); }
+
+.prose .large img { max-width: min(100%, 48rem); }
+
+
 .prose hr {
   border: none;
   border-top: 2px solid var(--line);

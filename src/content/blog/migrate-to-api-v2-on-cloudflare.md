@@ -16,7 +16,11 @@ old app keep serving everything not migrated yet.
 
 ## The shape
 
+<div class="medium">
+
 ![Strangler pattern diagram](./images/strangler-pattern.webp)
+
+</div>
 
 v1 keeps running untouched. Clients only ever talk to v2. No dual routing in the
 frontend, no path list in a CDN rule.

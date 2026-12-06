@@ -19,7 +19,11 @@ Building a cluster with three nodes is actually the "magic number" for Proxmox H
 
 The cluster uses Corosync for synchronization, which requires incredibly stable, low-latency communication. All three nodes are hardwired to an unmanaged gigabit switch via Ethernet cables, we would never use Wi-Fi here.
 
+<div class="medium">
+
 ![Topology diagram](./images/topology-diagram.png)
+
+</div>
 
 ## Busting the "Supercomputer" Myth
 

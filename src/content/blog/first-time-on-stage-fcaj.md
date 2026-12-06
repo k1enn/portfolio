@@ -9,7 +9,11 @@ draft: false
 #### Suddenly
 Stepping onto the stage as a first-time speaker at AWS Community Day was an incredible experience, but the journey there was wild. It all started when Danh Hoang Hieu Nghi suddenly invited me to speak at the event.
 
+<div class="large">
+
 ![Me presenting on stage at AWS Community Day](./images/me-on-stage.jpg)
+
+</div>
 
 To be honest, I was really stressed out. I had a huge workload at my company, including 4-5 pull requests (PRs) that I had to double-check and resolve conflicts for, plus I had to prepare for this presentation.
 
