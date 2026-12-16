@@ -303,13 +303,14 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   .term-panes { padding: 20px 16px 24px; }
   .term-end { margin-top: 2.5rem; }
   /* Shell (desktop only), built by scripts/shell.ts. */
-  .term-end .prompt { display: flex; }
+  .term-end .prompt { display: flex; flex-wrap: wrap; }
   .term-end:focus-within .ps1 { color: var(--fg); }
   .term-end :global(.shell-out) { margin: 0 0 8px; max-height: 40vh; overflow-y: auto; font: inherit; white-space: pre-wrap; color: var(--muted-strong); }
   .term-end :global(.shell-out:empty) { display: none; }
   /* Offscreen output blocks skip layout and paint; auto keeps each block's last height. */
   .term-end :global(.shell-out > div) { content-visibility: auto; contain-intrinsic-size: auto 1.6em; }
-  .term-end :global(.shell-line) { flex: 1; min-width: 0; display: grid; }
+  /* 10ch basis: on a long cwd the input wraps to its own line instead of shrinking to 0. */
+  .term-end :global(.shell-line) { flex: 1 1 10ch; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   .term-end :global(.shell-line > *) { grid-area: 1 / 1; font: inherit; white-space: pre; overflow: hidden; }
   .term-end :global(.shell-ghost) { color: var(--muted); pointer-events: none; }
   .term-end :global(.shell-ghost i) { visibility: hidden; font-style: normal; }
