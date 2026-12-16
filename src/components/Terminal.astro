@@ -144,9 +144,13 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
         const current = () => tabs.find((tab) => !tab.tabIndex);
         const near = (dir) => tabs[tabs.indexOf(current()) + dir];
         // Desktop panels scroll inside the window; on phones the page scrolls.
+        // Phones measure against innerHeight: Firefox Android keeps clientHeight at the toolbar-shown size,
+        // so with its toolbar hidden the page bottom looked ~56px away forever.
         const room = (dir) => {
-          const s = wide.matches ? panel(current()) : document.scrollingElement;
-          return dir > 0 ? s.scrollHeight - s.clientHeight - s.scrollTop > 1 : s.scrollTop > 0;
+          const p = panel(current()), s = document.scrollingElement;
+          const [top, gap] = wide.matches ? [p.scrollTop, p.scrollHeight - p.clientHeight - p.scrollTop] : [scrollY, s.scrollHeight - innerHeight - scrollY];
+          // > 1: Gecko scroll offsets are fractional, so an edge can read as 0.3px off.
+          return (dir > 0 ? gap : top) > 1;
         };
         // Pull hint: a bar at the edge being pulled, filling toward the switch.
         const fill = (tab, dir, p) => {
