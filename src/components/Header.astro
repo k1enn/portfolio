@@ -11,7 +11,6 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
   <p class="hero-label">{profile.headline}</p>
 
   <p class="prompt hero-man" aria-hidden="true"><span class="ps1">~ $</span><span class="type type-2" style="--n:8">man k1en</span></p>
-  <div class="man-bar" aria-hidden="true"><span>K1EN(1)</span><span class="man-bar-mid">User Commands</span><span>K1EN(1)</span></div>
   <dl class="man">
     <dt>NAME</dt>
     <dd>k1en: {profile.headline}</dd>
@@ -50,16 +49,6 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
     text-transform: lowercase;
   }
   .hero-man { margin-top: 2.5rem; }
-  .man-bar {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 14px;
-    padding: 5px 12px;
-    background: var(--fg);
-    color: var(--surface);
-    font-size: 0.85rem;
-  }
   .man {
     display: grid;
     grid-template-columns: 1fr;
@@ -99,9 +88,6 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
   :global(.term[data-dir]) .type { animation: none; }
   @keyframes type { from { width: 0; } }
 
-  @media (max-width: 479px) {
-    .man-bar-mid { display: none; }
-  }
   @media (min-width: 640px) {
     .man { grid-template-columns: 9rem 1fr; }
     .man dd { margin-bottom: 10px; }
