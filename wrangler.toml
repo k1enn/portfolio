@@ -1,0 +1,8 @@
+name = "portfolio"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-views"
+database_id = "0ff04bf0-9a47-4c06-84c3-55da5d161547"
