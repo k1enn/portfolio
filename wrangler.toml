@@ -6,3 +6,9 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "portfolio-views"
 database_id = "0ff04bf0-9a47-4c06-84c3-55da5d161547"
+
+# Preview deploys count into their own database, so testing never touches live numbers.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "portfolio-views-preview"
+database_id = "7fbdf59b-bb64-4171-932a-7bbfe582b582"
