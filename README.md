@@ -1,79 +1,84 @@
-# Portfolio — Astro
+<div align="center">
 
-Migration of `portfolio-react` (CRA + Chakra UI) to Astro 5 + React islands.
+# k1en.me
 
-## Stack
+Personal portfolio and blog of Trung Kien, built as a terminal window.
 
-- Astro 5 (static site generation)
-- React 18 islands for interactive components
-- Framer Motion for animations
-- React Icons for iconography
-- Plain CSS (no UI framework) — design tokens via CSS variables
+[![Live](https://img.shields.io/badge/live-k1en.me-1f1f1f?style=flat-square)](https://k1en.me)
+[![Astro](https://img.shields.io/badge/Astro-5-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages%20%2B%20D1-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com)
 
-## Scripts
+<a href="https://k1en.me"><img src=".github/preview.png" alt="k1en.me home page" width="800"></a>
+
+</div>
+
+## Features
+
+- **Terminal UI**: every section is a tab with its own URL (`~/projects`, `~/blog`, ...). A fish style prompt supports `cd`, history, autosuggest, fuzzy jump and a few easter eggs.
+- **Static first**: Astro renders plain HTML. React only loads where a component needs the browser.
+- **Blog**: Markdown content collection with tags, RSS, sitemap, Shiki code blocks and giscus comments.
+- **Privacy aware view counter**: a Pages Function on D1 counts 1 view per visitor per post per day. Raw IP and user agent are never stored, and dedupe rows are pruned daily by a cron Worker.
+- **Fast images**: WebP with 400, 800 and 1280 px variants for project shots and post images.
+- **Machine readable**: per tab meta and schema.org data, `llms.txt`, `robots.txt`, sitemap.
+
+## Tech stack
+
+- [Astro 5](https://astro.build) with [React 18](https://react.dev) islands
+- Framer Motion, React Icons
+- Plain CSS with design tokens as CSS variables
+- Cloudflare Pages, Pages Functions, D1, Cron Workers
+- Vitest with `@cloudflare/vitest-plugin`
+
+## Getting started
+
+Requires Node 20+.
 
 ```bash
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # outputs dist/
+npm run build     # static output in dist/
 npm run preview   # serve dist/
+npm test          # view counter tests
 ```
 
-## Layout
+In dev mode, a local blog editor runs at `/__write`. It is never part of the build.
 
-Narrow single-column "cactus" shell (~720px). Home is one scroll: hero → experience
-(work + education, newest first) → projects (cards, newest first) → recent writing →
-tech → connect → footer. Sections alternate `--bg`/`--panel` for visual rhythm. Blog
-lives on its own routes.
-
-## Routes
-
-- `/` — home (hero, experience, projects, recent writing, tech, connect, footer)
-- `/blog` — all posts
-- `/blog/[slug]` — a post
-- `/tags/[tag]` — posts filtered by tag
-- `/rss.xml` — RSS feed
-
-## Structure
+## Project structure
 
 ```
 src/
-  layouts/
-    Layout.astro           shared head + global CSS
-    BlogPost.astro         blog post layout (prose)
-  pages/
-    index.astro            home route
-    blog/index.astro       post list
-    blog/[...slug].astro   post pages
-    tags/[tag].astro       tag pages
-    rss.xml.js             RSS feed
-  components/
-    *.astro                pure static Astro components
-    *.jsx                  React islands (client:load)
-  content/blog/*.md        blog posts (content collection)
-  content.config.ts        collection schema
-  data/timeline.json       combined timeline entries
-  data/technologies.json   tech list
-  utils/slugify.ts         tag -> slug
-  styles/                  global + prose stylesheets
+  pages/            routes: tabs, blog, tags, rss, sitemap, 404
+  components/       Astro components and React islands
+  layouts/          page shell and blog post layout
+  content/blog/     Markdown posts
+  data/             profile, tabs, timeline, tech list
+  scripts/          terminal shell and neofetch
+  styles/           global and prose CSS
+functions/api/      Pages Function: POST /api/view
+migrations/         D1 schema
+prune/              cron Worker that clears old dedupe rows
+scripts/            image conversion and the dev blog editor
+test/               view counter tests
 ```
 
-## Islands (React, client:load)
+## Content
 
-Header, Technology — anything that uses `window`, scroll listeners, or mount-time state.
+- **Post**: add a Markdown file to `src/content/blog/` (schema in `src/content.config.ts`), or use the editor at `/__write`.
+- **Project or job**: edit `src/data/timeline.json`.
+- **Tech**: edit `src/data/technologies.json`.
+- **Project images**: drop them in `public/images/`, then run `node scripts/convert-images.mjs` to make the WebP variants.
 
-## Static Astro components
+## Deployment
 
-Footer, Connect, ExperienceFeed, TimelineEntry, ProjectsFeed, ProjectCard,
-RecentWriting, PostCard, SectionHeading, Navbar — pure SSR. ExperienceFeed reuses
-TimelineEntry (rail + dots, no images); ProjectsFeed renders uniform ProjectCard
-items with a "Show more" toggle past 6.
+Cloudflare Pages builds with `npm run build` and serves `dist/`. Functions in `functions/` deploy with the site.
 
-## Design tokens (frozen)
+1 time setup for the view counter:
 
-Monochrome palette + DM Sans. One exception: `--font-code` (real monospace) for blog
-code blocks only.
+```bash
+npx wrangler d1 migrations apply portfolio-views --remote
+npx wrangler pages secret put SALT
+cd prune && npx wrangler deploy
+```
 
-## Deploy
-
-GitHub Pages via `dist/`. Domain `k1en.site` via `public/CNAME`.
+Preview deploys write to a separate `portfolio-views-preview` database, so testing never touches live numbers.
