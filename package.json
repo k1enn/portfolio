@@ -3,6 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "homepage": "https://k1en.me",
   "scripts": {
     "dev": "astro dev",

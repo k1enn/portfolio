@@ -2,7 +2,9 @@
 
 # k1en.me
 
-Personal portfolio and blog of Trung Kien, built as a terminal window.
+A terminal themed developer portfolio and blog, built with Astro, React islands and Cloudflare Pages + D1.
+
+Personal site of Trung Kien. Every section is a shell tab with a fish style prompt. Fork it as a starter for your own terminal portfolio.
 
 [![Live](https://img.shields.io/badge/live-k1en.me-1f1f1f?style=flat-square)](https://k1en.me)
 [![Astro](https://img.shields.io/badge/Astro-5-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
@@ -82,3 +84,7 @@ cd prune && npx wrangler deploy
 ```
 
 Preview deploys write to a separate `portfolio-views-preview` database, so testing never touches live numbers.
+
+## License
+
+Code is [MIT](LICENSE). Blog posts, images and personal data are all rights reserved.
