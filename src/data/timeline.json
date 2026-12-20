@@ -6,7 +6,6 @@
     "start": "2025-08",
     "end": "present",
     "description": "Build internal management systems (HR, seller finance, designer tools) for the company. Set up CI/CD on Cloudflare.",
-    "tags": ["NextJS", "ElysiaJS", "DrizzleORM", "Cloudflare"],
     "link": ""
   },
   {
@@ -16,8 +15,47 @@
     "start": "2023-08",
     "end": "present",
     "description": "Software Engineering major (expected 2027).",
-    "tags": ["CS", "Algorithms", "Software Engineering"],
     "link": "https://huflit.edu.vn/"
+  },
+  {
+    "type": "project",
+    "title": "locadocs",
+    "start": "2026-12",
+    "end": "present",
+    "description": "View and convert PDF, Office, data and image files right in the browser, with no server and no upload. Runs PDFium and LibreOffice as WASM, works offline as a PWA, and counts anonymous tool usage through a rate limited Cloudflare Worker and D1.",
+    "image": "/images/locadocs.webp",
+    "link": "https://github.com/k1enn/locadocs",
+    "tags": ["Svelte", "WebAssembly", "PWA", "Cloudflare", "DrizzleORM"]
+  },
+  {
+    "type": "project",
+    "title": "Solitar",
+    "org": "Open Source",
+    "start": "2026-06",
+    "description": "Contributions to Solitar, an open source link shortener and QR generator. Added a full Vietnamese translation with a language switcher in settings (merged), and a SEO pass with sitemap, canonical links, JSON-LD schema and llms.txt.",
+    "image": "/images/solitar.webp",
+    "link": "https://github.com/solitar-dev/code",
+    "tags": ["Nuxt", "Vue"]
+  },
+  {
+    "type": "project",
+    "title": "portfolio",
+    "start": "2026-06",
+    "end": "present",
+    "description": "This site, k1en.me, with ~2k visitors and ~20k requests a month. Scores 100 on all 4 Lighthouse mobile checks (LCP 1.2s, 168 KB page). Astro with a terminal style UI and a markdown blog with Giscus comments. Blog views are counted on Cloudflare Pages Functions and D1, with cookie consent, per IP caps and a cron prune.",
+    "link": "https://github.com/k1enn/portfolio",
+    "tags": ["Astro", "Cloudflare", "D1", "Terminal UI"]
+  },
+  {
+    "type": "project",
+    "title": "An Binh Hotel",
+    "org": "Freelance, paid client",
+    "start": "2025-08",
+    "end": "2026-08",
+    "description": "Sole developer of the hotel site anbinhhotel.com, which serves ~3k visitors and ~60k requests a month. Moved hosting from Vercel + MongoDB Atlas to a static site on Cloudflare Workers. Fixed 3 causes of a 72 Lighthouse mobile score (LCP 6.2s): CSS cut from 49 to 6 KB gzip, fonts from 352 to 111 KB.",
+    "image": "/images/an-binh-hotel.webp",
+    "link": "https://anbinhhotel.com/",
+    "tags": ["React", "Vite", "Cloudflare"]
   },
   {
     "type": "project",
@@ -32,8 +70,8 @@
   {
     "type": "project",
     "title": "Hilu Learn",
-    "start": "2026-1",
-    "end": "2026-4",
+    "start": "2026-01",
+    "end": "2026-04",
     "description": "Prototype of blockchain e-learning platform featuring course management, quizzes, XP/leveling system, project collaboration, and real-time leaderboards. Built with Next.js 15 and Supabase.",
     "image": "/images/hilu.webp",
     "tags": ["NFT", "Blockchain", "Solana", "NextJS", "Supabase"]
@@ -58,7 +96,6 @@
     "image": "/images/quan-ly-designer.webp",
     "tags": ["Frontend", "Responsive", "Javascript"]
   },
-
   {
     "type": "project",
     "title": "BoysCoffee",
@@ -86,7 +123,6 @@
     "link": "https://github.com/k1enn/elsa-speak-clone",
     "tags": ["Mobile", "Android", "Education", "AI Agent"]
   },
-
   {
     "type": "project",
     "title": "barbie-thrift-tool",
