@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
-import { applyD1Migrations, type D1Migration } from "cloudflare:test";
+import { applyD1Migrations, createScheduledController, type D1Migration } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../functions/api/view";
+import pruner from "../prune/index";
 
 declare global {
   namespace Cloudflare {
@@ -16,11 +17,16 @@ declare global {
 const UA = "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0";
 const today = () => new Date().toISOString().slice(0, 10);
 
-const view = (
-  body: unknown,
-  { ip = "1.2.3.4", ua = UA, cookie, gpc, country = "VN" }: { ip?: string; ua?: string; cookie?: string; gpc?: boolean; country?: string } = {},
-) => {
-  const headers: Record<string, string> = { "CF-Connecting-IP": ip, "User-Agent": ua };
+// Stand-in for the built site: every post exists except slugs starting with "missing".
+const ASSETS = {
+  fetch: async (u: RequestInfo | URL) => new Response(null, { status: String(u).includes("/blog/missing") ? 404 : 200 }),
+} as unknown as Fetcher;
+
+type Opts = { ip?: string; ua?: string; cookie?: string; gpc?: boolean; country?: string; extra?: Record<string, string>; salt?: string };
+
+const view = (body: unknown, opts: Opts = {}) => {
+  const { ip = "1.2.3.4", ua = UA, cookie, gpc, country = "VN", extra = {} } = opts;
+  const headers: Record<string, string> = { "CF-Connecting-IP": ip, "User-Agent": ua, ...extra };
   if (cookie) headers.Cookie = cookie;
   if (gpc) headers["Sec-GPC"] = "1";
   const req = new Request("https://k1en.me/api/view", {
@@ -29,10 +35,10 @@ const view = (
     body: typeof body === "string" ? body : JSON.stringify(body),
     cf: { country },
   });
-  return handle(req, env);
+  return handle(req, { DB: env.DB, SALT: "salt" in opts ? opts.salt! : env.SALT, ASSETS });
 };
 
-const count = async (body: unknown, opts?: Parameters<typeof view>[1]) => {
+const count = async (body: unknown, opts?: Opts) => {
   const res = await view(body, opts);
   expect(res.status).toBe(200);
   return ((await res.json()) as { n: number }).n;
@@ -88,12 +94,23 @@ describe("POST /api/view", () => {
     expect(dump).not.toContain("Firefox");
   });
 
-  it("deletes dedupe rows from past days", async () => {
+  it("cron deletes dedupe rows from past days without any traffic", async () => {
     await env.DB.prepare("INSERT INTO seen VALUES ('2000-01-01','old','v','i','','VN','desktop')").run();
-    await count({ slug: "hello" });
+    await env.DB.prepare("INSERT INTO seen VALUES (?,'new','v','i','','VN','desktop')").bind(today()).run();
+    await pruner.scheduled(createScheduledController(), env);
     const days = (await env.DB.prepare("SELECT DISTINCT day FROM seen").all<{ day: string }>()).results;
     expect(days).toEqual([{ day: today() }]);
-    expect((await env.DB.prepare("SELECT n FROM views WHERE slug='old'").first())).toEqual({ n: 1 });
+    expect(await env.DB.prepare("SELECT n FROM views WHERE slug='old'").first()).toEqual({ n: 1 });
+  });
+
+  it("does not count slugs that are not real posts", async () => {
+    expect((await view({ slug: "missing-post" })).status).toBe(404);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS c FROM seen").first()).toEqual({ c: 0 });
+  });
+
+  it("fails closed without a SALT", async () => {
+    for (const salt of ["", undefined]) expect((await view({ slug: "hello" }, { salt: salt as string })).status).toBe(500);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS c FROM seen").first()).toEqual({ c: 0 });
   });
 
   it("aggregates referrer host, country and device", async () => {
@@ -143,8 +160,60 @@ describe("cookie consent", () => {
     expect(res.headers.get("Set-Cookie")).toBeNull();
   });
 
+  it("leaves other cookies whose name ends in vid alone", async () => {
+    const res = await view({ slug: "hello" }, { cookie: "xvid=abc; covid=1" });
+    expect(res.headers.get("Set-Cookie")).toBeNull();
+  });
+
+  it("clears vid when it is not the first cookie", async () => {
+    const res = await view({ slug: "hello" }, { cookie: "theme=dark; vid=6f1c1a52-0b4c-4a51-9a59-2f8e7f0f1a2b" });
+    expect(res.headers.get("Set-Cookie")).toContain("Max-Age=0");
+  });
+
   it("ignores a forged cookie value", async () => {
     const res = await view({ slug: "hello", consent: true }, { cookie: "vid=' OR 1=1 --" });
     expect(vidOf(res)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});
+
+describe("IP networks", () => {
+  // Expected values come from RFC 4291/5952: an IPv6 host owns a whole /64, IPv4 mapped addresses are the IPv4.
+  it.each([
+    ["2001:db8:1:2::1", "2001:db8:1:2::ffff", true],
+    ["2001:db8:1:2::1", "2001:0db8:0001:0002:0000:0000:0000:0002", true],
+    ["2001:DB8:1:2::1", "2001:db8:1:2:aaaa:bbbb:cccc:dddd", true],
+    ["2001:db8::1", "2001:db8:0:0:1::", true],
+    ["::ffff:1.2.3.4", "1.2.3.4", true],
+    ["::FFFF:1.2.3.4", "1.2.3.4", true],
+    ["::ffff:1.2.3.4", "::ffff:1.2.3.5", false],
+    ["2001:db8:1:2::1", "2001:db8:1:3::1", false],
+    ["2001:db8::1", "2001:db8:0:1::1", false],
+    ["1.2.3.4", "1.2.3.5", false],
+  ])("%s then %s is the same visitor: %s", async (a, b, same) => {
+    await count({ slug: "hello" }, { ip: a });
+    expect(await count({ slug: "hello" }, { ip: b })).toBe(same ? 1 : 2);
+  });
+
+  it("caps a whole IPv6 /64, not each address", async () => {
+    for (let i = 0; i < 100; i++) await count({ slug: `p${i}` }, { ip: `2001:db8:1:2::${i.toString(16)}` });
+    expect(await count({ slug: "p100" }, { ip: "2001:db8:1:2:ffff::1" })).toBe(0);
+    expect(await count({ slug: "p100" }, { ip: "2001:db8:1:3::1" })).toBe(1);
+  });
+});
+
+describe("cross site requests", () => {
+  // Header values captured from real Chromium and Firefox against the preview deploy.
+  it.each([
+    [{ "Sec-Fetch-Site": "same-origin", Origin: "https://k1en.me" }, 200],
+    [{ Origin: "https://k1en.me" }, 200],
+    [{}, 200],
+    [{ "Sec-Fetch-Site": "cross-site", Origin: "https://evil.example" }, 403],
+    [{ "Sec-Fetch-Site": "same-site", Origin: "https://x.k1en.me" }, 403],
+    [{ "Sec-Fetch-Site": "none" }, 403],
+    [{ Origin: "https://evil.example" }, 403],
+    [{ Origin: "null" }, 403],
+  ])("%o -> %i", async (extra, status) => {
+    expect((await view({ slug: "hello" }, { extra })).status).toBe(status);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS c FROM views").first()).toEqual({ c: status === 200 ? 1 : 0 });
   });
 });
