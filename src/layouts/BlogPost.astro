@@ -71,11 +71,22 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   const views = document.querySelector<HTMLElement>(".views")!;
   const slug = document.querySelector<HTMLElement>("[data-slug]")!.dataset.slug;
 
-  bar.hidden = localStorage.getItem(KEY) !== null;
+  // Storage throws when the browser blocks site data; treat that as "no choice yet".
+  const choice = () => {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  };
+
+  bar.hidden = choice() !== null;
   bar.addEventListener("click", (e) => {
     const v = (e.target as HTMLElement).dataset.consent;
     if (!v) return;
-    localStorage.setItem(KEY, v);
+    try {
+      localStorage.setItem(KEY, v);
+    } catch {}
     bar.hidden = true;
   });
   document.querySelector(".consent-open")!.addEventListener("click", () => (bar.hidden = false));
@@ -83,7 +94,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   fetch("/api/view", {
     method: "POST",
     keepalive: true,
-    body: JSON.stringify({ slug, ref: document.referrer, consent: localStorage.getItem(KEY) === "1" }),
+    body: JSON.stringify({ slug, ref: document.referrer, consent: choice() === "1" }),
   })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {

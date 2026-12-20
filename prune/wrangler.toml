@@ -1,0 +1,12 @@
+name = "portfolio-prune"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["5 0 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-views"
+database_id = "0ff04bf0-9a47-4c06-84c3-55da5d161547"
