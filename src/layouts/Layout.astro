@@ -172,9 +172,7 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
     <link rel="me" href="https://github.com/k1enn" />
     <link rel="me" href="https://linkedin.com/in/k1enn" />
 
-    <noscript>
-      <style>@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(/fonts/jetbrains-mono-latin.woff2) format("woff2"); }</style>
-    </noscript>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-latin.woff2" crossorigin />
 
     <script is:inline>
       (function () {
@@ -185,15 +183,12 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
           }
         } catch (e) {}
       })();
-      // Fetch images and the web font only after `load`, so `load` waits on the HTML alone.
+      // Fetch images only after `load`, so `load` does not wait on them.
       addEventListener("load", function () {
         document.querySelectorAll("img[data-src]").forEach(function (img) {
           if (img.dataset.srcset) img.srcset = img.dataset.srcset;
           img.src = img.dataset.src;
         });
-        new FontFace("JetBrains Mono", "url(/fonts/jetbrains-mono-latin.woff2)", { weight: "100 800", display: "swap" })
-          .load()
-          .then(function (f) { document.fonts.add(f); }, function () {});
       });
     </script>
 

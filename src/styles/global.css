@@ -1,3 +1,11 @@
+/* Preloaded in Layout.astro. `block` hides text while the font loads (about 3s max) instead of flashing a fallback. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: block;
+  src: url(/fonts/jetbrains-mono-latin.woff2) format("woff2");
+}
+
 :root {
   color-scheme: light dark;
 
