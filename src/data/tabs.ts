@@ -11,7 +11,7 @@ const tabs: Tab[] = [
     href: "/",
     label: "whoami",
     path: "~",
-    title: "Trung Kien (k1en) — Software Engineer",
+    title: "k1en",
     description: "Portfolio of Trung Kien, a software engineer from Vietnam. Projects, work experience, tech stack, and notes on back-end development and systems.",
   },
   {
@@ -61,4 +61,5 @@ const tabs: Tab[] = [
   },
 ];
 
-export const TABS = tabs.map((t) => ({ ...t, title: t.title ?? `${t.name} — Trung Kien` }));
+// Title defaults to label. Naming: a countable noun that names a list is plural (projects); anything else stays as is (experience, tech, blog, contact).
+export const TABS = tabs.map((t) => ({ ...t, title: t.title ?? t.label }));
