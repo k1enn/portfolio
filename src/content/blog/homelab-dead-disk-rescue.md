@@ -10,7 +10,13 @@ One day `pc1` disappeared from the network after a sudden power cut. I have no
 UPS, so it went down hard. `pc1` is the Xeon desktop in my
 [3 node homelab](/blog/setup-homelab), and it holds most of my lab VMs.
 
-I turned it back on, plugged in a monitor and got this.
+I turned it back on, plugged it into the TV and got this.
+
+<div class="medium">
+
+![pc1 stuck at an initramfs shell on the TV, with my laptop in front of it running Claude Code](./images/homelab-tv-initramfs.webp)
+
+</div>
 
 ---
 
@@ -74,6 +80,8 @@ sudo passwd liveuser
 sudo systemctl start sshd
 ip -br addr
 ```
+
+![Terminal on the CachyOS live USB: password set, sshd started, pc1 has the address 192.168.1.127](./images/homelab-live-usb-ssh.webp)
 
 Then I copied my public key over from my laptop and let Claude Code work on
 `pc1` through SSH. The rule for this part was read only. No repair, no write to
