@@ -1,0 +1,45 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Terminal from "../components/Terminal.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import profile from "../data/profile.json";
+import "../styles/prose.css";
+---
+
+<Layout
+  title="Privacy"
+  description="What k1en.me collects, why, and how to opt out."
+  type="WebPage"
+  crumbs={[{ name: "Privacy", path: "/privacy/" }]}
+>
+  <main class="page">
+    <Terminal path="~/privacy">
+      <SectionHeading as="h1" cmd="cat">Privacy</SectionHeading>
+      <p class="out-muted">Last updated <time datetime="2026-12-24">Dec 24, 2026</time></p>
+      <div class="prose">
+        <p>This is a personal site. It has no accounts and no ads, and I do not sell data. If you email me, I use your address only to reply.</p>
+
+        <h2>Site traffic</h2>
+        <p>The site runs on Cloudflare, which processes your IP address to deliver pages. I use <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to see overall traffic. It sets no cookies.</p>
+
+        <h2>Blog view counter</h2>
+        <p>Opening a post counts 1 view per reader per day. The site records the post, the domain that linked you here, your country, and whether you are on mobile or desktop.</p>
+        <ul>
+          <li><strong>If you accept the cookie</strong>, a random ID named <code>vid</code> is stored in your browser for 1 year, so repeat visits on the same day count once.</li>
+          <li><strong>If you decline or do not choose</strong>, no cookie is set. The view is still counted, using a hash of your IP address and browser that changes every day.</li>
+        </ul>
+        <p>In both cases a daily hash of your IP address limits abuse. The counter never stores your raw IP address. The ID and hashes are deleted from the database the next day, and only totals are kept.</p>
+
+        <h2>Comments</h2>
+        <p>Comments on posts load from <a href="https://giscus.app">giscus</a> and are stored on GitHub, so both can receive your IP address when you open a post. Their own policies apply: <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">giscus</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
+
+        <h2>Browser storage</h2>
+        <p>Your theme, cookie choice, and terminal history are saved in your browser to make the site work. The view counter does not use them, except for your cookie choice.</p>
+
+        <h2>Your choices</h2>
+        <p>Use "cookie settings" at the end of any post to change your mind. After you decline, the cookie is removed the next time you open a post. Browsers that send Global Privacy Control are treated as declined.</p>
+        <p>To ask about your data or have it deleted, email <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+      </div>
+    </Terminal>
+  </main>
+</Layout>

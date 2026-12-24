@@ -2,12 +2,13 @@ import { getCollection } from "astro:content";
 import { TABS } from "../data/tabs";
 import { slugify } from "../utils/slugify";
 
-// Every tab, post, and tag page, so search engines find each one (tabs can show as sitelinks).
+// Every tab, post, tag page, and the privacy page, so search engines find each one (tabs can show as sitelinks).
 export async function GET(context) {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
   const tags = new Set(posts.flatMap((p) => p.data.tags.map(slugify)));
   const urls = [
     ...TABS.map((t) => ({ path: t.href })),
+    { path: "/privacy/" },
     ...posts.map((p) => ({ path: `/blog/${p.id}/`, lastmod: p.data.updatedDate ?? p.data.publishDate })),
     ...[...tags].map((t) => ({ path: `/tags/${t}/` })),
   ];

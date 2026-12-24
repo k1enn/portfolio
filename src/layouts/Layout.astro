@@ -10,7 +10,7 @@ export interface Props {
   title?: string;
   description?: string;
   // schema.org page type. Ignored when `article` is set.
-  type?: "ProfilePage" | "CollectionPage" | "ContactPage";
+  type?: "ProfilePage" | "CollectionPage" | "ContactPage" | "WebPage";
   // Things the page lists (projects, posts): become the page's ItemList.
   items?: Record<string, unknown>[];
   // Breadcrumb trail after Home, ending with this page. Omit on the home page.
