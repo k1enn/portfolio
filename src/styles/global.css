@@ -139,11 +139,6 @@ button {
 .post-tag { font-size: 0.8rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .post-tag::before { content: "#"; content: "#" / ""; }
 .post-tag:hover { color: var(--fg); }
-.back { display: inline-block; margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--muted); }
-/* Plain "<-" text, not the font's small arrow ligature. */
-.back .ps1 { font-variant-ligatures: none; }
-.back:hover { color: var(--fg); }
-
 /* Terminal session primitives: prompt line, block cursor, command button. */
 .prompt { font-weight: 500; overflow-wrap: anywhere; }
 .ps1 { color: var(--muted); font-weight: 400; margin-right: 0.6ch; }

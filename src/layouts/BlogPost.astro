@@ -25,12 +25,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   crumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: `/blog/${slug}/` }]}
 >
   <main class="page">
-    <Terminal path={`~/blog/${slug}.md`}>
+    <Terminal path={`~/blog/${slug}`}>
       <article class="post" data-slug={slug}>
-        <a class="back" href="/blog" aria-label="Back to all posts"><span class="ps1" aria-hidden="true">&lt;-</span>cd ..</a>
-
         <header class="post-header">
-          <p class="prompt" aria-hidden="true"><span class="ps1">~ $</span>cat {slug}.md</p>
           <h1 class="post-heading">{title}</h1>
           <div class="post-meta">
             <time datetime={iso(publishDate)}>{fmt(publishDate)}</time>
