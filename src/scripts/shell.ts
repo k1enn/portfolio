@@ -161,11 +161,11 @@ function shell(end: HTMLElement) {
       },
     },
     cd: {
-      help: "open a tab: cd writing, cd .., cd -, cd ~",
+      help: "open a tab: cd blog, cd .., cd -, cd ~",
       run: (args) => {
         const arg = first(args) ?? "~";
         if (arg === "-" && !st().old) return print("cd: Hit end of history");
-        // CDPATH=~: a relative dir also resolves from home, so `cd writing` works from any tab.
+        // CDPATH=~: a relative dir also resolves from home, so `cd blog` works from any tab.
         const relative = !/^[~/.-]/.test(arg);
         if (!go(arg === "-" ? st().old! : resolve(arg)) && !(relative && go(resolve("~/" + arg)))) print(`cd: The directory '${arg}' does not exist`);
       },

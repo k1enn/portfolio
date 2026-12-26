@@ -276,7 +276,7 @@ homelab.
 ## Thanks
 
 I'm really grateful to my past instructors who were strict with me when I was learning
-computer networking. Without them this post would never have happened. Shout out to
+computer networking. Without them this blog would never have happened. Shout out to
 Sơn for giving me the first idea of connecting the nodes together with basic IP and
 subnet splitting.
 

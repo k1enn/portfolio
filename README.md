@@ -2,7 +2,7 @@
 
 # k1en.me
 
-A terminal themed developer portfolio and writing site, built with Astro, React islands and Cloudflare Pages + D1.
+A terminal themed developer portfolio and blog, built with Astro, React islands and Cloudflare Pages + D1.
 
 Personal site of Trung Kien. Every section is a shell tab with a fish style prompt. Fork it as a starter for your own terminal portfolio.
 
@@ -17,9 +17,9 @@ Personal site of Trung Kien. Every section is a shell tab with a fish style prom
 
 ## Features
 
-- **Terminal UI**: every section is a tab with its own URL (`~/projects`, `~/writing`, ...). A fish style prompt supports `cd`, history, autosuggest, fuzzy jump and a few easter eggs.
+- **Terminal UI**: every section is a tab with its own URL (`~/projects`, `~/blog`, ...). A fish style prompt supports `cd`, history, autosuggest, fuzzy jump and a few easter eggs.
 - **Static first**: Astro renders plain HTML. React only loads where a component needs the browser.
-- **Writing**: Markdown content collection with tags, RSS, sitemap, Shiki code blocks and giscus comments.
+- **Blog**: Markdown content collection with tags, RSS, sitemap, Shiki code blocks and giscus comments.
 - **Privacy aware view counter**: a Pages Function on D1 counts 1 view per visitor per post per day. Raw IP and user agent are never stored, and dedupe rows are pruned daily by a cron Worker.
 - **Fast images**: WebP with 400, 800 and 1280 px variants for project shots and post images.
 - **Machine readable**: per tab meta and schema.org data, `llms.txt`, `robots.txt`, sitemap.
@@ -44,15 +44,15 @@ npm run preview   # serve dist/
 npm test          # view counter tests
 ```
 
-In dev mode, a local post editor runs at `/__write`. It is never part of the build.
+In dev mode, a local blog editor runs at `/__write`. It is never part of the build.
 
 ## Project structure
 
 ```
 src/
-  pages/            routes: tabs, writing (/blog), tags, rss, sitemap, 404
+  pages/            routes: tabs, blog, tags, rss, sitemap, 404
   components/       Astro components and React islands
-  layouts/          page shell and post layout
+  layouts/          page shell and blog post layout
   content/blog/     Markdown posts
   data/             profile, tabs, timeline, tech list
   scripts/          terminal shell and neofetch
@@ -60,7 +60,7 @@ src/
 functions/api/      Pages Function: POST /api/view
 migrations/         D1 schema
 prune/              cron Worker that clears old dedupe rows
-scripts/            image conversion and the dev post editor
+scripts/            image conversion and the dev blog editor
 test/               view counter tests
 ```
 
@@ -87,4 +87,4 @@ Preview deploys write to a separate `portfolio-views-preview` database, so testi
 
 ## License
 
-Code is [MIT](LICENSE). Posts, images and personal data are all rights reserved.
+Code is [MIT](LICENSE). Blog posts, images and personal data are all rights reserved.

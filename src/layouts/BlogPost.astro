@@ -34,10 +34,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <Layout title={title} description={description} article={{ headline: title, published: publishDate, modified: updatedDate, tags, image }}
-  crumbs={[{ name: "Writing", path: "/blog/" }, { name: title, path: postUrl(post) }]}
+  crumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: postUrl(post) }]}
 >
   <main class="page">
-    <Terminal path={`~/writing/${slug}`}>
+    <Terminal path={`~/blog/${slug}`}>
       <article class="post" data-slug={slug}>
         <div class="progress" aria-hidden="true"></div>
         <header class="post-header">

@@ -15,7 +15,7 @@ export interface Props {
   items?: Record<string, unknown>[];
   // Breadcrumb trail after Home, ending with this page. Omit on the home page.
   crumbs?: { name: string; path: string }[];
-  // Set on posts: the page is an article (og:type + schema.org Article).
+  // Set on blog posts: the page is an article (og:type + BlogPosting).
   article?: { headline: string; published: Date; modified?: Date; tags: string[]; image?: { src: string; alt: string } };
   // Keeps a thin page out of search results; its links are still followed.
   noindex?: boolean;
@@ -98,7 +98,7 @@ const shared = {
 
 const page = article
   ? {
-      "@type": "Article",
+      "@type": "BlogPosting",
       "@id": `${canonical}#article`,
       ...shared,
       "headline": article.headline,
@@ -200,7 +200,7 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
     <!-- Fetch the next page before the tap, so it opens without a network wait: the top 3 posts of a list right away, other posts when in view, the rest on hover. Prefetch, not prerender: a prerendered post would count a view. -->
     <script is:inline type="speculationrules">
       { "prefetch": [
-        { "where": { "selector_matches": ".term-panes > .post-list > .post-card:nth-child(-n+3) .post-card-link" }, "eagerness": "immediate" },
+        { "where": { "selector_matches": ".term-panes > .blog-list > .post-card:nth-child(-n+3) .post-card-link" }, "eagerness": "immediate" },
         { "where": { "selector_matches": ".post-card-link" }, "eagerness": "eager" },
         { "where": { "href_matches": "/*" }, "eagerness": "moderate" }
       ] }

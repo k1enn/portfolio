@@ -126,7 +126,7 @@ button {
 ::-webkit-scrollbar-track { background: var(--bg); border-left: 1px solid var(--line); }
 ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 0; }
 
-/* Narrow reading column for long-form content (post prose, etc.) */
+/* Narrow reading column for long-form content (blog prose, etc.) */
 .measure {
   width: 100%;
   max-width: var(--measure);
@@ -155,7 +155,7 @@ button {
 .section { margin-top: 3.5rem; }
 .out-muted { color: var(--muted); font: var(--type-meta); margin-bottom: 1.5rem; }
 .out-muted::before { content: "# "; content: "# " / ""; }
-/* Post tag links (post list + post header). */
+/* Post tag links (blog list + post header). */
 .tags { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 10px 0 0; padding: 0; }
 .post-tag { font: var(--type-meta); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .post-tag::before { content: "#"; content: "#" / ""; }

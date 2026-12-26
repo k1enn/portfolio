@@ -42,7 +42,7 @@
     "title": "portfolio",
     "start": "2026-06",
     "end": "present",
-    "description": "This site, k1en.me, with ~2k visitors and ~20k requests a month. Scores 100 on all 4 Lighthouse mobile checks (LCP 1.2s, 168 KB page). Astro with a terminal style UI and a markdown writing section with Giscus comments. Post views are counted on Cloudflare Pages Functions and D1, with cookie consent, per IP caps and a cron prune.",
+    "description": "This site, k1en.me, with ~2k visitors and ~20k requests a month. Scores 100 on all 4 Lighthouse mobile checks (LCP 1.2s, 168 KB page). Astro with a terminal style UI and a markdown blog with Giscus comments. Blog views are counted on Cloudflare Pages Functions and D1, with cookie consent, per IP caps and a cron prune.",
     "image": "/images/portfolio.webp",
     "link": "https://github.com/k1enn/portfolio",
     "tags": ["Astro", "Cloudflare", "D1", "Terminal UI"]

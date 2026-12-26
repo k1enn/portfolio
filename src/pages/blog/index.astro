@@ -8,19 +8,19 @@ import { TABS } from "../../data/tabs";
 import { getPosts } from "../../utils/posts";
 import { postItem } from "../../utils/post-schema";
 
-const writing = TABS.find((t) => t.id === "writing")!;
+const blog = TABS.find((t) => t.id === "blog")!;
 const posts = await getPosts();
 ---
 
 <Layout
-  title={writing.title}
-  description={writing.description}
-  type={writing.schema}
+  title={blog.title}
+  description={blog.description}
+  type={blog.schema}
   items={posts.map(postItem)}
-  crumbs={[{ name: writing.name, path: writing.href }]}
+  crumbs={[{ name: blog.name, path: blog.href }]}
 >
   <main class="page">
-    <Terminal path="~/writing">
+    <Terminal path="~/blog">
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>
       {import.meta.env.DEV && <p class="out-muted"><a href="/__write#new">+ write a new post</a></p>}
 
