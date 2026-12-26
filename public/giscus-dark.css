@@ -1,98 +1,98 @@
 /* giscus monochrome — dark. Every color = a gray from global.css :root[data-theme="dark"].
-   fg #e0e0e0 · muted #a8a8a8 · surface #151515 · bg #0a0a0a · panel #0f0f0f · line #2a2a2a */
+   fg #ededed · muted #a3a3a3 · surface #141414 · bg #0d0d0d · panel #0f0f0f · line #2a2a2a */
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap");
 
 main {
   /* syntax highlight — flattened to fg / muted, no hues */
-  --color-prettylights-syntax-comment: #a8a8a8;
-  --color-prettylights-syntax-constant: #e0e0e0;
-  --color-prettylights-syntax-entity: #e0e0e0;
-  --color-prettylights-syntax-storage-modifier-import: #e0e0e0;
-  --color-prettylights-syntax-entity-tag: #e0e0e0;
-  --color-prettylights-syntax-keyword: #e0e0e0;
-  --color-prettylights-syntax-string: #c2c2c2;
-  --color-prettylights-syntax-variable: #e0e0e0;
-  --color-prettylights-syntax-brackethighlighter-unmatched: #e0e0e0;
-  --color-prettylights-syntax-invalid-illegal-text: #e0e0e0;
+  --color-prettylights-syntax-comment: #a3a3a3;
+  --color-prettylights-syntax-constant: #ededed;
+  --color-prettylights-syntax-entity: #ededed;
+  --color-prettylights-syntax-storage-modifier-import: #ededed;
+  --color-prettylights-syntax-entity-tag: #ededed;
+  --color-prettylights-syntax-keyword: #ededed;
+  --color-prettylights-syntax-string: #cfcfcf;
+  --color-prettylights-syntax-variable: #ededed;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #ededed;
+  --color-prettylights-syntax-invalid-illegal-text: #ededed;
   --color-prettylights-syntax-invalid-illegal-bg: #2a2a2a;
-  --color-prettylights-syntax-carriage-return-text: #0a0a0a;
-  --color-prettylights-syntax-carriage-return-bg: #e0e0e0;
-  --color-prettylights-syntax-string-regexp: #c2c2c2;
-  --color-prettylights-syntax-markup-list: #e0e0e0;
-  --color-prettylights-syntax-markup-heading: #e0e0e0;
-  --color-prettylights-syntax-markup-italic: #e0e0e0;
-  --color-prettylights-syntax-markup-bold: #e0e0e0;
-  --color-prettylights-syntax-markup-deleted-text: #e0e0e0;
-  --color-prettylights-syntax-markup-deleted-bg: #1e1e1e;
-  --color-prettylights-syntax-markup-inserted-text: #e0e0e0;
-  --color-prettylights-syntax-markup-inserted-bg: #1e1e1e;
-  --color-prettylights-syntax-markup-changed-text: #e0e0e0;
-  --color-prettylights-syntax-markup-changed-bg: #1e1e1e;
-  --color-prettylights-syntax-markup-ignored-text: #e0e0e0;
+  --color-prettylights-syntax-carriage-return-text: #0d0d0d;
+  --color-prettylights-syntax-carriage-return-bg: #ededed;
+  --color-prettylights-syntax-string-regexp: #cfcfcf;
+  --color-prettylights-syntax-markup-list: #ededed;
+  --color-prettylights-syntax-markup-heading: #ededed;
+  --color-prettylights-syntax-markup-italic: #ededed;
+  --color-prettylights-syntax-markup-bold: #ededed;
+  --color-prettylights-syntax-markup-deleted-text: #ededed;
+  --color-prettylights-syntax-markup-deleted-bg: #212121;
+  --color-prettylights-syntax-markup-inserted-text: #ededed;
+  --color-prettylights-syntax-markup-inserted-bg: #212121;
+  --color-prettylights-syntax-markup-changed-text: #ededed;
+  --color-prettylights-syntax-markup-changed-bg: #212121;
+  --color-prettylights-syntax-markup-ignored-text: #ededed;
   --color-prettylights-syntax-markup-ignored-bg: #2a2a2a;
-  --color-prettylights-syntax-meta-diff-range: #e0e0e0;
-  --color-prettylights-syntax-brackethighlighter-angle: #a8a8a8;
-  --color-prettylights-syntax-sublimelinter-gutter-mark: #a8a8a8;
-  --color-prettylights-syntax-constant-other-reference-link: #c2c2c2;
+  --color-prettylights-syntax-meta-diff-range: #ededed;
+  --color-prettylights-syntax-brackethighlighter-angle: #a3a3a3;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #a3a3a3;
+  --color-prettylights-syntax-constant-other-reference-link: #cfcfcf;
 
   /* buttons — primary = inverted (fg bg / bg text) */
-  --color-btn-text: #e0e0e0;
-  --color-btn-bg: #1e1e1e;
-  --color-btn-border: rgba(224, 224, 224, 0.15);
+  --color-btn-text: #ededed;
+  --color-btn-bg: #212121;
+  --color-btn-border: rgba(237, 237, 237, 0.15);
   --color-btn-shadow: 0 0 transparent;
   --color-btn-inset-shadow: 0 0 transparent;
   --color-btn-hover-bg: #2a2a2a;
-  --color-btn-hover-border: rgba(224, 224, 224, 0.3);
+  --color-btn-hover-border: rgba(237, 237, 237, 0.3);
   --color-btn-active-bg: #333333;
-  --color-btn-active-border: rgba(224, 224, 224, 0.3);
+  --color-btn-active-border: rgba(237, 237, 237, 0.3);
   --color-btn-selected-bg: #2a2a2a;
-  --color-btn-primary-text: #0a0a0a;
-  --color-btn-primary-bg: #e0e0e0;
-  --color-btn-primary-border: rgba(224, 224, 224, 0.15);
+  --color-btn-primary-text: #0d0d0d;
+  --color-btn-primary-bg: #ededed;
+  --color-btn-primary-border: rgba(237, 237, 237, 0.15);
   --color-btn-primary-shadow: 0 0 transparent;
   --color-btn-primary-inset-shadow: 0 0 transparent;
-  --color-btn-primary-hover-bg: #c2c2c2;
-  --color-btn-primary-hover-border: rgba(224, 224, 224, 0.15);
+  --color-btn-primary-hover-bg: #cfcfcf;
+  --color-btn-primary-hover-border: rgba(237, 237, 237, 0.15);
   --color-btn-primary-selected-bg: #ffffff;
   --color-btn-primary-selected-shadow: 0 0 transparent;
   --color-btn-primary-disabled-text: rgba(10, 10, 10, 0.8);
   --color-btn-primary-disabled-bg: #6b6b6b;
-  --color-btn-primary-disabled-border: rgba(224, 224, 224, 0.15);
+  --color-btn-primary-disabled-border: rgba(237, 237, 237, 0.15);
 
-  --color-action-list-item-default-hover-bg: rgba(224, 224, 224, 0.08);
+  --color-action-list-item-default-hover-bg: rgba(237, 237, 237, 0.08);
   --color-segmented-control-bg: #0f0f0f;
-  --color-segmented-control-button-bg: #151515;
-  --color-segmented-control-button-selected-border: #a8a8a8;
+  --color-segmented-control-button-bg: #141414;
+  --color-segmented-control-button-selected-border: #a3a3a3;
 
   /* text + surfaces */
-  --color-fg-default: #e0e0e0;
-  --color-fg-muted: #a8a8a8;
+  --color-fg-default: #ededed;
+  --color-fg-muted: #a3a3a3;
   --color-fg-subtle: #8a8a8a;
-  --color-canvas-default: #151515;
-  --color-canvas-overlay: #151515;
-  --color-canvas-inset: #0a0a0a;
+  --color-canvas-default: #141414;
+  --color-canvas-overlay: #141414;
+  --color-canvas-inset: #0d0d0d;
   --color-canvas-subtle: #0f0f0f;
-  --color-border-default: #151515;
-  --color-border-muted: #151515;
+  --color-border-default: #141414;
+  --color-border-muted: #141414;
   --color-neutral-muted: rgba(168, 168, 168, 0.15);
 
   /* accent + functional states — all neutralised to fg/muted grays */
-  --color-accent-fg: #e0e0e0;
-  --color-accent-emphasis: #e0e0e0;
-  --color-accent-muted: rgba(224, 224, 224, 0.3);
-  --color-accent-subtle: #1e1e1e;
-  --color-success-fg: #e0e0e0;
-  --color-attention-fg: #a8a8a8;
+  --color-accent-fg: #ededed;
+  --color-accent-emphasis: #ededed;
+  --color-accent-muted: rgba(237, 237, 237, 0.3);
+  --color-accent-subtle: #212121;
+  --color-success-fg: #ededed;
+  --color-attention-fg: #a3a3a3;
   --color-attention-muted: rgba(168, 168, 168, 0.3);
-  --color-attention-subtle: #1e1e1e;
-  --color-danger-fg: #e0e0e0;
-  --color-danger-muted: rgba(224, 224, 224, 0.3);
-  --color-danger-subtle: #1e1e1e;
+  --color-attention-subtle: #212121;
+  --color-danger-fg: #ededed;
+  --color-danger-muted: rgba(237, 237, 237, 0.3);
+  --color-danger-subtle: #212121;
 
   --color-primer-shadow-inset: 0 0 transparent;
-  --color-scale-gray-1: #1e1e1e;
+  --color-scale-gray-1: #212121;
   --color-scale-blue-1: #2a2a2a;
-  --color-social-reaction-bg-hover: #1e1e1e;
+  --color-social-reaction-bg-hover: #212121;
   --color-social-reaction-bg-reacted-hover: #2a2a2a;
 
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
