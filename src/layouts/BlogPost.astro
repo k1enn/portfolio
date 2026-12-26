@@ -1,53 +1,90 @@
 ---
+import type { MarkdownHeading } from "astro";
+import { getImage } from "astro:assets";
 import Layout from "./Layout.astro";
 import Comments from "../components/Comments.astro";
+import PostList from "../components/PostList.astro";
+import SectionHeading from "../components/SectionHeading.astro";
 import Terminal from "../components/Terminal.astro";
-import { slugify } from "../utils/slugify";
+import profile from "../data/profile.json";
+import { firstImage, minutes, postUrl, tagUrl, type Post } from "../utils/posts";
 import "../styles/prose.css";
 
 export interface Props {
-  title: string;
-  description: string;
-  publishDate: Date;
-  updatedDate?: Date;
-  tags?: string[];
+  post: Post;
+  headings: MarkdownHeading[];
+  next: Post[];
 }
 
-const { title, description, publishDate, updatedDate, tags = [] } = Astro.props;
-const { slug } = Astro.params;
+const { post, headings, next } = Astro.props;
+const { title, description, publishDate, updatedDate, tags } = post.data;
+const slug = post.id;
+const toc = headings.filter((h) => h.depth <= 3);
+
+// jpg, since some link preview bots skip webp.
+const cover = firstImage(post);
+const image = cover && {
+  src: (await getImage({ src: cover.src, width: Math.min(1200, cover.src.width), format: "jpg" })).src,
+  alt: cover.alt,
+};
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<Layout title={title} description={description} article={{ headline: title, published: publishDate, modified: updatedDate, tags }}
-  crumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: `/blog/${slug}/` }]}
+<Layout title={title} description={description} article={{ headline: title, published: publishDate, modified: updatedDate, tags, image }}
+  crumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: postUrl(post) }]}
 >
   <main class="page">
     <Terminal path={`~/blog/${slug}`}>
       <article class="post" data-slug={slug}>
+        <div class="progress" aria-hidden="true"></div>
         <header class="post-header">
           <h1 class="post-heading">{title}</h1>
           <div class="post-meta">
-            <time datetime={iso(publishDate)}>{fmt(publishDate)}</time>
-            {updatedDate && <span>· updated {fmt(updatedDate)}</span>}
+            <span>by <a href="/" rel="author">{profile.name}</a></span>
+            <span>· <time datetime={iso(publishDate)}>{fmt(publishDate)}</time></span>
+            {updatedDate && <span>· updated <time datetime={iso(updatedDate)}>{fmt(updatedDate)}</time></span>}
+            <span>· {minutes(post)} min read</span>
             <span class="views" hidden></span>
             {import.meta.env.DEV && <span>· <a href={`/__write#${slug}`} target="_top">edit</a></span>}
           </div>
           {tags.length > 0 && (
             <ul class="tags">
               {tags.map((tag) => (
-                <li><a class="post-tag" href={`/tags/${slugify(tag)}`}>{tag}</a></li>
+                <li><a class="post-tag" href={tagUrl(tag)}>{tag}</a></li>
               ))}
             </ul>
           )}
         </header>
 
+        {toc.length > 2 && (
+          <>
+            <details class="toc">
+              <summary>On this page</summary>
+              <nav aria-label="On this page">
+                <ol>
+                  {toc.map((h) => <li class:list={{ sub: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+                </ol>
+              </nav>
+            </details>
+            <script is:inline>
+              // Wide screens have room beside the text, so the list starts open there.
+              document.currentScript.previousElementSibling.open = matchMedia("(min-width: 1180px)").matches;
+            </script>
+          </>
+        )}
+
         <div class="prose">
           <slot />
         </div>
       </article>
+
+      <section class="next" aria-labelledby="next-heading">
+        <SectionHeading id="next-heading" cmd="ls">Keep reading</SectionHeading>
+        <PostList posts={next} />
+      </section>
 
       <Comments />
       <button class="consent-open out-muted">cookie settings</button>
@@ -100,47 +137,136 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       views.hidden = false;
     })
     .catch(() => {});
+
+  // Copy button on every code block.
+  for (const pre of document.querySelectorAll<HTMLElement>(".prose pre")) {
+    const btn = document.createElement("button");
+    btn.className = "copy";
+    btn.textContent = "copy";
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector("code")!.innerText);
+        btn.textContent = "copied";
+      } catch {
+        btn.textContent = "failed";
+      }
+      setTimeout(() => (btn.textContent = "copy"), 1500);
+    });
+    pre.append(btn);
+  }
+
+  const toc = document.querySelector<HTMLDetailsElement>(".toc");
+  if (toc) {
+    // Mark the section being read: the last heading above a line just under where a jump lands.
+    const links = [...toc.querySelectorAll("a")];
+    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+    const mark = () => {
+      const i = heads.findLastIndex((h) => h.getBoundingClientRect().top < 120);
+      links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    };
+    mark();
+    addEventListener("scroll", mark, { passive: true });
+  }
 </script>
 
 <style>
+  .post { view-timeline: --post; }
   .post-header {
-    border-bottom: 2px solid var(--border);
+    max-width: 60rem;
+    border-bottom: 1px solid var(--border);
     padding-bottom: 1.5rem;
     margin-bottom: 2rem;
   }
   .post-heading {
-    font-weight: 800;
-    font-size: clamp(1.8rem, 6vw, 2.9rem);
-    line-height: 1.05;
-    margin-top: 14px;
+    font: var(--type-display);
+    text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  .consent {
-    position: fixed;
-    inset: auto 1rem 1rem;
-    max-width: 40rem;
-    margin-inline: auto;
-    padding: 1rem;
+  .post-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 2px 1ch;
+    margin-top: 14px;
+    font: var(--type-meta);
+    color: var(--muted);
+  }
+  .post-meta a { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Reading progress, driven by scroll in CSS; browsers without scroll timelines never show it. */
+  .progress {
+    position: fixed;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+  }
+  @supports (animation-timeline: --post) {
+    .progress { animation: read linear both; animation-timeline: --post; animation-range: contain; }
+  }
+  @keyframes read { to { transform: scaleX(1); } }
+
+  .toc {
+    max-width: var(--measure);
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    font: var(--type-meta);
+  }
+  .toc summary { padding: 10px 14px; font-weight: 800; cursor: pointer; }
+  .toc ol { list-style: none; margin: 0; padding: 0 0 8px; }
+  .toc a { display: block; padding: 6px 14px; color: var(--muted-strong); }
+  .toc .sub a { padding-left: 28px; }
+  .toc a:hover { background: var(--surface-hover); color: var(--fg); }
+  .toc a[aria-current] { color: var(--fg); font-weight: 700; box-shadow: inset 2px 0 0 var(--fg); }
+
+  .next { margin-top: 4rem; }
+  .post ~ :global(.comments) { max-width: 60rem; }
+
+  @media (min-width: 768px) {
+    .progress { top: 41px; }
+  }
+  @media (min-width: 1180px) {
+    .post:has(.toc) {
+      display: grid;
+      grid-template-columns: minmax(0, var(--measure)) 17rem;
+      column-gap: 4rem;
+    }
+    .post-header { grid-column: 1 / -1; }
+    .toc {
+      grid-column: 2;
+      grid-row: 2;
+      position: sticky;
+      top: 65px;
+      align-self: start;
+      max-height: calc(100dvh - 90px);
+      overflow-y: auto;
+    }
+    .prose { grid-column: 1; grid-row: 2; }
+  }
+
+  .consent {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem;
+    max-width: 24rem;
+    margin-left: auto;
+    padding: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     align-items: center;
-    font-size: 0.85rem;
+    font: var(--type-meta);
     background: var(--surface);
-    border: 2px solid var(--border);
-    box-shadow: 4px 4px 0 var(--border);
+    border: 1px solid var(--border);
     z-index: 10;
   }
   .consent[hidden] { display: none; }
   .consent p { flex-basis: 100%; }
+  .consent a { text-decoration: underline; }
+  .consent .btn { font: var(--type-meta); padding: 6px 12px; }
   .consent-open {
     margin-top: 1.5rem;
-    font-size: 0.75rem;
+    font: var(--type-meta);
     text-decoration: underline;
-  }
-  .post-meta {
-    margin-top: 14px;
-    font-size: 0.8rem;
-    color: var(--muted);
   }
 </style>
