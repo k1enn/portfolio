@@ -31,9 +31,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 
 <style>
   .hero-name {
-    font-weight: 800;
-    font-size: clamp(2.6rem, 11vw, 5.5rem);
-    line-height: 0.95;
+    font: var(--type-hero);
     letter-spacing: -0.01em;
     text-transform: uppercase;
     margin-top: 12px;
@@ -45,7 +43,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
     padding: 4px 12px;
     background: var(--fg);
     color: var(--surface);
-    font-size: 0.9rem;
+    font: var(--type-meta);
     text-transform: lowercase;
   }
   .hero-man { margin-top: 2.5rem; }
@@ -54,10 +52,9 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
     grid-template-columns: 1fr;
     gap: 4px 24px;
     margin: 18px 0 0;
-    line-height: 1.6;
   }
   .man dt { font-weight: 800; }
-  .man dd { margin: 0 0 14px; color: var(--muted-strong); min-width: 0; }
+  .man dd { margin: 0 0 14px; font: var(--type-body); color: var(--muted-strong); min-width: 0; }
   .man-links {
     display: flex;
     flex-wrap: wrap;
@@ -89,7 +86,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
   @keyframes type { from { width: 0; } }
 
   @media (min-width: 640px) {
-    .man { grid-template-columns: 9rem 1fr; }
+    .man { grid-template-columns: 10.5rem 1fr; }
     .man dd { margin-bottom: 10px; }
   }
 </style>
