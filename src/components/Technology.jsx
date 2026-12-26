@@ -53,14 +53,14 @@ function TechIcon({ name }) {
       <>
         <img
           className="tech-pill-icon tech-pill-icon--img tech-elysia-light"
-          data-src="/images/elysia-light.svg"
+          src="/images/elysia-light.webp"
           loading="lazy"
           alt=""
           aria-hidden="true"
         />
         <img
           className="tech-pill-icon tech-pill-icon--img tech-elysia-dark"
-          data-src="/images/elysia-dark.svg"
+          src="/images/elysia-dark.webp"
           loading="lazy"
           alt=""
           aria-hidden="true"
@@ -113,13 +113,12 @@ export default function Technology() {
         .tech-label {
           font-weight: 800;
           text-transform: uppercase;
-          line-height: 1.6;
           padding-top: 5px;
         }
         .tech-cell { margin: 0; min-width: 0; }
         .tech-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(min(11.75rem, calc(50% - 4px)), 1fr));
           gap: 2px 8px;
           list-style: none;
           margin: 0;
@@ -128,10 +127,10 @@ export default function Technology() {
         .tech-item {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 5px 8px;
+          gap: 8px;
+          padding: 5px 4px;
           color: var(--fg);
-          font-size: 0.9rem;
+          font: var(--type-ui);
           text-decoration: none;
           white-space: nowrap;
         }
