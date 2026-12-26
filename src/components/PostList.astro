@@ -1,5 +1,5 @@
 ---
-// Posts as PostCard rows. Used by /blog, the home blog tab, tag pages and "keep reading".
+// Posts as PostCard rows. Used by /blog/, the home writing tab, tag pages and "keep reading".
 import { getImage } from "astro:assets";
 import PostCard from "./PostCard.astro";
 import { firstImage, type Post } from "../utils/posts";
@@ -21,11 +21,11 @@ const thumbs = await Promise.all(posts.map(thumb));
 {posts.length === 0 ? (
   <p class="out-muted">No posts yet. Check back soon.</p>
 ) : (
-  <div class="blog-list">
+  <div class="post-list">
     {posts.map((post, i) => <PostCard post={post} image={thumbs[i]} />)}
   </div>
 )}
 
 <style>
-  .blog-list { max-width: 60rem; }
+  .post-list { max-width: 60rem; }
 </style>

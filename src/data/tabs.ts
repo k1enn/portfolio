@@ -42,12 +42,12 @@ const tabs: Tab[] = [
     description: "Languages, frameworks, databases, and cloud tools Trung Kien works with, from Next.js and NestJS to PostgreSQL, AWS, and Cloudflare.",
   },
   {
-    id: "blog",
-    name: "Blog",
+    id: "writing",
+    name: "Writing",
     schema: "CollectionPage",
-    href: "/blog/",
-    label: "blog",
-    path: "~/blog",
+    href: "/blog/", // the URL predates the name; kept so links and search results still work
+    label: "writing",
+    path: "~/writing",
     description: "Real errors and how I fixed them: Proxmox homelab, GitLab Runner, Cloudflare Workers and Durable Objects, plus notes from AWS community events.",
   },
   {
@@ -61,5 +61,5 @@ const tabs: Tab[] = [
   },
 ];
 
-// Title defaults to label. Naming: a countable noun that names a list is plural (projects); anything else stays as is (experience, tech, blog, contact).
+// Title defaults to label. Naming: a countable noun that names a list is plural (projects); anything else stays as is (experience, tech, writing, contact).
 export const TABS = tabs.map((t) => ({ ...t, title: t.title ?? t.label }));

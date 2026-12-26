@@ -8,7 +8,7 @@
 - [Projects](https://k1en.me/projects/): Featured projects
 - [Experience](https://k1en.me/experience/): Work and study
 - [Tech](https://k1en.me/tech/): Tech stack
-- [Blog](https://k1en.me/blog/): Posts on back-end development and systems
+- [Writing](https://k1en.me/blog/): Posts on back-end development and systems
 - [Contact](https://k1en.me/contact/): Email and social links
 
 ## Source

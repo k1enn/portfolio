@@ -20,7 +20,7 @@ const count = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
   description={`${count} on ${label}, with the real errors, fixes and mistakes. Latest: ${posts[0].data.title}`}
   type="CollectionPage"
   items={posts.map(postItem)}
-  crumbs={[{ name: "Blog", path: "/blog/" }, { name: `#${label}`, path: tagUrl(label) }]}
+  crumbs={[{ name: "Writing", path: "/blog/" }, { name: `#${label}`, path: tagUrl(label) }]}
   noindex={!isTopic(group)}
 >
   <main class="page">

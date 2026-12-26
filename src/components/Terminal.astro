@@ -18,8 +18,8 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   <div class="term-bar">
     <span class="term-btns" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="term-title">k1en@vietnam: <a href="/" aria-label="home">~</a><span data-term-path>{segs.map((s, i) => (
-      // Only ~ and blog are directory pages; the last segment is the current one.
-      <>/{s === "blog" && i < segs.length - 1 ? <a href="/blog/">blog</a> : s}</>
+      // Only ~ and writing are directory pages; the last segment is the current one.
+      <>/{s === "writing" && i < segs.length - 1 ? <a href="/blog/">writing</a> : s}</>
     ))}</span></span>
     <button
       type="button"
@@ -45,8 +45,8 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   <div class="term-body">
     <nav class="term-tabs" aria-label="Sections">
       {TABS.map((t, i) => {
-        // Off home every page is part of the blog, so blog is the current entry there.
-        const here = !home && t.id === "blog";
+        // Off home every page is part of writing, so writing is the current entry there.
+        const here = !home && t.id === "writing";
         return (
           <a class="term-tab" href={t.href} data-id={home ? t.id : undefined} data-path={home ? t.path : undefined} data-title={home ? t.title : undefined} aria-current={here ? "page" : undefined}><span class="term-tab-n">{n(i)}</span> {t.label}</a>
         );
