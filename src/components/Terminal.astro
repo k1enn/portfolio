@@ -14,12 +14,12 @@ const segs = path.split("/").slice(1);
 const n = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
-<div class="term">
+<div class="term" data-home={home || undefined}>
   <div class="term-bar">
     <span class="term-btns" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="term-title">k1en@vietnam: <a href="/" aria-label="home">~</a><span data-term-path>{segs.map((s, i) => (
       // Only ~ and blog are directory pages; the last segment is the current one.
-      <>/{s === "blog" && i < segs.length - 1 ? <a href="/blog">blog</a> : s}</>
+      <>/{s === "blog" && i < segs.length - 1 ? <a href="/blog/">blog</a> : s}</>
     ))}</span></span>
     <button
       type="button"
@@ -276,17 +276,21 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
     display: flex;
     flex-direction: column;
     background: var(--surface);
-    border: 3px solid var(--border);
+    border: 1px solid var(--border);
   }
   .term-body { flex: 1; }
+  /* While home still streams in, show only the first panel, so images in the other tabs are not fetched. */
+  @media (scripting: enabled) {
+    .term[data-home]:not([data-tabbed]) .term-panes > :global(:not(:first-child)) { display: none; }
+  }
   .term-bar {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 9px 14px;
-    background: var(--fg);
-    color: var(--surface);
-    font-size: 0.85rem;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    font: var(--type-meta);
     font-weight: 500;
   }
   .term-btns { display: flex; gap: 8px; }
@@ -295,7 +299,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   .term-btns i {
     width: 13px;
     height: 13px;
-    border: 2px solid currentColor;
+    border: 1px solid var(--muted);
   }
   .term-title {
     flex: 1;
@@ -331,7 +335,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
     z-index: 2;
     margin: 0;
     padding: 7px 14px 9px;
-    font-size: 0.85rem;
+    font: var(--type-meta);
     font-weight: 500;
     color: var(--surface);
     background: linear-gradient(var(--surface) 0 0) 0 100% / calc(var(--p, 0) * 100%) 3px no-repeat, var(--fg);
@@ -353,16 +357,16 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid currentColor;
+    border: 1px solid var(--muted);
   }
-  .theme-toggle:hover { background: var(--surface); color: var(--fg); }
+  .theme-toggle:hover { background: var(--surface-hover); }
   .theme-toggle svg { width: 14px; height: 14px; }
   .theme-toggle [data-theme-icon] { display: none; }
   :global(:root:not([data-theme])) .theme-toggle [data-theme-icon="system"],
   :global(:root[data-theme="light"]) .theme-toggle [data-theme-icon="light"],
   :global(:root[data-theme="dark"]) .theme-toggle [data-theme-icon="dark"] { display: block; }
   @media (min-width: 640px) {
-    .term-panes { padding: 32px 36px 36px; }
+    .term-panes { padding: 28px 36px 36px; }
   }
 
   /* Site strip: sticky at the viewport top on phones; a column inside the window on wide screens. */
@@ -374,19 +378,19 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
     overflow-x: auto;
     scrollbar-width: none;
     background: var(--surface);
-    border-bottom: 3px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
   .term-tab {
     flex-shrink: 0;
     padding: 10px 14px 10px 0;
-    font-size: 0.85rem;
+    font: var(--type-meta);
     font-weight: 500;
     white-space: nowrap;
   }
   .term-tab::before { content: "▌"; content: "▌" / ""; opacity: 0; }
   .term-tab-n { color: var(--muted); }
   .term-tab:hover { background: var(--surface-hover); }
-  .term-tab:is([aria-selected="true"], [aria-current]) { background: var(--fg); color: var(--surface); }
+  .term-tab:is([aria-selected="true"], [aria-current]) { background: var(--surface-hover); font-weight: 700; }
   .term-tab:is([aria-selected="true"], [aria-current])::before { opacity: 1; }
   .term-tab:is([aria-selected="true"], [aria-current]) .term-tab-n { color: inherit; }
   .term-tab:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
@@ -400,8 +404,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
   @keyframes slide { from { transform: translateY(var(--slide)); opacity: 0.4; } }
 
   @media (min-width: 768px) {
-    /* Title bar and the column beside the panes stay put while a long page scrolls; fixed bar height lets the column stack under it.
-       The bar carries the window's top border, so it starts at 0 and never shifts when scrolling starts. */
+    /* Title bar and the column beside the panes stay put while a long page scrolls; fixed bar height lets the column stack under it. */
     :global(html) { scroll-padding-top: 41px; }
     .term { border-top: 0; }
     .term-bar {
@@ -409,7 +412,6 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
       top: 0;
       z-index: 2;
       height: 41px;
-      border-top: 3px solid var(--border);
     }
     .term-body {
       display: grid;
@@ -421,7 +423,7 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
       align-self: start;
       border-bottom: 0;
     }
-    .term-panes { border-left: 3px solid var(--border); }
+    .term-panes { border-left: 1px solid var(--border); }
     .term-tab { padding: 9px 20px 9px 0; }
     /* Home with JS: the window fills the viewport and each panel scrolls inside it. */
     :global(.page:has(> .term[data-tabbed])) { height: 100dvh; }
