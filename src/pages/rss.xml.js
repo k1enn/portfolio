@@ -1,10 +1,8 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
+import { getPosts, postUrl } from "../utils/posts";
 
 export async function GET(context) {
-  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
-  );
+  const posts = await getPosts();
 
   return rss({
     title: "Trung Kien — Writing",
@@ -14,7 +12,7 @@ export async function GET(context) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishDate,
-      link: `/blog/${post.id}/`,
+      link: postUrl(post),
     })),
   });
 }
