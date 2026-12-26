@@ -1,15 +1,23 @@
 ---
-title: "Your WebSocket heartbeat is waking a Durable Object 144 times an hour"
-description: "A notification socket that cost nothing while idle, except it did not, because the heartbeat woke the object and hit the database every single time"
+title: "WebSocket ping keeps waking my hibernating Durable Object"
+description: "A JSON heartbeat woke my Durable Object 144 times an hour and read the database each time. The setWebSocketAutoResponse fix, and what it does to billing."
 publishDate: 2026-09-16
+updatedDate: 2026-12-26
 tags: ["Cloudflare", "Durable Objects", "WebSocket"]
 draft: false
 ---
 
-## The symptom
+> **Short answer:** A JSON `{"type":"ping"}` is a normal message, so it wakes a
+> hibernating Durable Object and runs `webSocketMessage()`. Register the same
+> string with `ctx.setWebSocketAutoResponse()` in the constructor, and the
+> runtime replies while the object stays asleep. Also check your class fields:
+> they reset on every wake, so an in memory throttle does nothing.
 
-Cloudflare observability for the staging worker was full of this, roughly every
-10 to 14 seconds, forever:
+## The symptom: a hibernatableWebSocket event every few seconds
+
+I have a Durable Object that holds notification sockets. It should cost almost
+nothing while idle. But Cloudflare observability for the staging worker was full
+of this, roughly every 10 to 14 seconds, forever:
 
 ```json
 {
@@ -27,35 +35,97 @@ Cloudflare observability for the staging worker was full of this, roughly every
 }
 ```
 
-Nothing was broken. That is the heartbeat. The client sends
-`{"type":"ping"}` every 25 seconds, and every ping wakes the Durable Object,
-runs a handler, writes a log line and bills wall time.
+Nothing was broken. That is the heartbeat. The client sends `{"type":"ping"}`
+every 25 seconds, and every ping runs a handler, writes a log line and bills
+wall time.
 
-The 10 to 14 second spacing was just 2 or 3 browser tabs, each on its own 25
-second timer, all landing in the same object because the object id is derived
-from the user id.
+The spacing was just browser tabs. Each tab has its own 25 second timer, and they
+all land in the same object because the object id comes from the user id. 2 tabs
+give a ping every 12.5 seconds on average.
 
-92ms of wall time for a ping is the interesting part. A ping should be free.
+The 92ms of wall time is the interesting part. A ping should be free.
 
-## Mistake 1: one message doing 3 unrelated jobs
+## Why a JSON ping wakes the object
 
-The heartbeat had quietly accumulated 3 responsibilities:
+WebSocket has 2 kinds of ping, and only 1 is free by default:
 
-1. **Keepalive.** An idle socket gets cut. Cloudflare's own docs say it closes a
-   connection "when no data is transmitted in either direction for a period of
-   time" and tells you to implement a keepalive.
-2. **Liveness for the client.** Browsers give JavaScript no API to send RFC 6455
-   ping frames, so apps fake it with a JSON message. No reply means the path is
-   dead, and the client falls back to refetching over HTTP.
-3. **Token recheck.** Somebody added expiry and revocation checks to the ping
-   handler, because the ping was already there.
+- **Protocol ping frames.** The Cloudflare runtime
+  [answers these itself](https://developers.cloudflare.com/durable-objects/best-practices/websockets/#automatic-pingpong-handling),
+  and hibernation is not interrupted.
+- **Application pings**, like my JSON. To the runtime this is a message like any
+  other, so it wakes the object.
 
-Jobs 1 and 2 do not need the object at all. Job 3 turned out to catch nothing.
-Merging them meant paying object compute for all 3.
+Browsers give JavaScript no API to send protocol pings, so web apps end up with
+the second kind.
 
-## Mistake 2: an in memory throttle under hibernation
+## The fix: setWebSocketAutoResponse
 
-This is the one that produced the 92ms.
+[`setWebSocketAutoResponse`](https://developers.cloudflare.com/durable-objects/api/state/#setwebsocketautoresponse)
+registers a request and response pair. The runtime answers it without waking the
+object and without billing duration.
+
+```ts
+import { DurableObject } from "cloudflare:workers";
+
+const PING = JSON.stringify({ type: "ping" });
+const PONG = JSON.stringify({ type: "pong" });
+
+export class NotificationWebSocket extends DurableObject {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // The runtime replies. The object stays asleep. No log line, no duration.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server); // hibernation, not server.accept()
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    if (typeof message !== "string") return;
+    const data = JSON.parse(message);
+
+    // Safety net. Auto response matches exact bytes with no compile time check,
+    // so if the client payload ever drifts this keeps the contract working.
+    if (data.type === "ping") return ws.send(PONG);
+
+    // ...real message types
+  }
+}
+```
+
+The client did not change at all, apart from the interval:
+
+```ts
+const WS_PING_INTERVAL = 30_000;
+
+ws.onopen = () => {
+  pingInterval = setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "ping" })); // same bytes as PING above
+    }
+  }, WS_PING_INTERVAL);
+};
+```
+
+### If the object still wakes, compare the strings
+
+The incoming message has to match the registered string exactly, and each side is
+limited to 2,048 characters. Nothing type checks the 2 strings against each
+other. If somebody adds a timestamp to the client payload, the match silently
+stops working.
+
+That is why the 1 line fallback stays. Without it, a drifted ping wakes the
+object, the client never gets a pong, and the app starts polling over HTTP. A
+silent drift should cost performance, not correctness.
+
+## Why my in memory throttle never worked
+
+This is the mistake behind the 92ms. The old handler also checked whether the
+token was revoked, with a "throttle" so it would not read the database on every
+ping:
 
 ```ts
 export class NotificationWebSocket implements DurableObject {
@@ -85,28 +155,42 @@ export class NotificationWebSocket implements DurableObject {
 ```
 
 Read that comment, then read the class field. `lastRevokeCheck` lives on the
-instance. Hibernation evicts the instance. The constructor runs again on every
-wake, so the field is back to `0` every single time a ping arrives.
+instance, and hibernation throws the instance away.
 
-The throttle never throttled anything. Every ping did a real database read. The
-comment describing the optimisation was written, reviewed and merged, and the
-optimisation never existed.
+Right now an object hibernates
+[after 10 seconds without events](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/),
+and the constructor runs again on the next one. A tab pings every 25 seconds, so
+by the next ping the field is back to `0` and the check reads the database again.
+Only pings less than 10 seconds apart, from several tabs, could ever hit the
+throttle.
 
-Anything you want to survive hibernation has to live in storage or in the
-socket attachment:
+The comment describing the optimisation was written, reviewed and merged. The
+optimisation never existed =))))
+
+### Keep the state in the socket attachment
+
+Anything you want to survive hibernation has to live in storage or in the socket
+attachment:
 
 ```ts
 // Survives hibernation, because the runtime stores it with the socket.
 ws.serializeAttachment({ ...attachment, lastRevokeCheck: Date.now() });
 ```
 
-Though in this case the right answer was to delete the check entirely.
+An attachment holds
+[up to 16,384 bytes](https://developers.cloudflare.com/durable-objects/best-practices/websockets/#websocketserializeattachment)
+and is lost when the socket closes. In my case, though, the right answer was to
+delete the check entirely.
 
-## Mistake 3: a guard that guards nothing
+## Can you delete the token checks from the ping?
 
-The revocation check on the ping was defending against a stolen token staying
-live on an open socket. Reasonable idea. Then I grepped for the only function
-that revokes a token:
+Once the runtime answers the ping, no code of mine runs on it. So I had to know
+what those checks were catching.
+
+### Revocation: logout already closes the socket
+
+The check was there for a stolen token staying live on an open socket. Reasonable
+idea. Then I grepped for the only function that revokes a token:
 
 ```ts
 // routes/auth/index.ts, the single call site
@@ -124,105 +208,15 @@ waitUntil(
 );
 ```
 
-Logout is the only path that revokes, and it already closes the socket
-synchronously. The ping check covered zero additional cases. It cost a database
-read every 25 seconds to re confirm a decision made 2 lines earlier.
+Logout is the only path that revokes, and the same request already tells the
+object to close the socket. The ping check only repeated a decision made 2 lines
+earlier. If that close call ever fails, the socket still ends at token expiry.
 
-The expiry check was equally redundant. The object already sets an alarm at the
-earliest token expiry among its sockets, so expiry is handled precisely, once,
-instead of being polled.
+### Expiry: an alarm does it once
 
-## The fix I almost shipped, and why it was wrong
-
-My first instinct was to keep a slow ping, say every 5 minutes, to prove the
-object still holds the socket. I had read a blog post warning that the edge
-answers protocol pings on your behalf, so a pong does not prove your object is
-alive.
-
-That failure mode does not exist here. Two facts from Cloudflare's docs kill it:
-
-- While the object hibernates, the **runtime** holds the socket. The object is
-  not in memory and is not supposed to be.
-- On shutdown or a code deploy, "WebSocket requests are terminated automatically
-  during shutdown". The client gets a close event and reconnects.
-
-There is no state where the object is gone but the socket quietly lives on. The
-slow ping would have been ceremony.
-
-## The other fix I almost shipped: delete the ping
-
-If push wakes the object anyway, why keep a heartbeat?
-
-Because push can only wake the object if the socket still exists. Drop the
-keepalive and the connection gets cut, then the client reconnects, and a
-reconnect is far more expensive than a ping: a full handshake, a JWT verify, a
-database read against 2 tables, and an object wake. Every cycle. Plus any
-notification pushed during the gap lands on zero sockets and is lost.
-
-Trading a free ping for a full handshake is a bad trade.
-
-## The actual fix
-
-Cloudflare has an API for exactly this. `setWebSocketAutoResponse` registers a
-request and response pair that the runtime answers itself, without waking the
-object and without billing duration.
-
-```ts
-import { DurableObject } from "cloudflare:workers";
-
-const PING = JSON.stringify({ type: "ping" });
-const PONG = JSON.stringify({ type: "pong" });
-
-export class NotificationWebSocket extends DurableObject {
-  constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env);
-    // The runtime replies. The object stays asleep. No log line, no billing.
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
-  }
-
-  async fetch(request: Request): Promise<Response> {
-    const [client, server] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(server); // hibernation, not server.accept()
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  async webSocketMessage(ws: WebSocket, message: string) {
-    const data = JSON.parse(typeof message === "string" ? message : "");
-
-    // Safety net. Auto response matches exact bytes with no compile time check,
-    // so if the client payload ever drifts this keeps the contract working.
-    if (data.type === "ping") return ws.send(PONG);
-
-    // ...real message types
-  }
-}
-```
-
-Note the matching is byte exact and capped at 2048 characters per side. There is
-no type checking between the string you register here and the string the client
-sends. If somebody adds a timestamp to the client payload, the match silently
-stops working. That is why the 1 line fallback stays: without it the message
-falls through to the default branch, the object wakes, the client never gets a
-pong, and the app starts polling over HTTP. A silent drift should cost you
-performance, not correctness.
-
-The client did not change at all, apart from the interval:
-
-```ts
-const WS_PING_INTERVAL = 30_000;
-
-ws.onopen = () => {
-  pingInterval = setInterval(() => {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "ping" })); // same bytes as PING above
-    }
-  }, WS_PING_INTERVAL);
-};
-```
-
-## What still legitimately wakes the object
-
-Only 2 things, and both of them should:
+The object already sets an alarm at the earliest token expiry among its sockets,
+so there is nothing to poll. Now only 2 things wake the object for real work, and
+both of them should:
 
 ```ts
 // 1. A real notification, pushed by the queue consumer.
@@ -243,54 +237,80 @@ async alarm() {
 }
 ```
 
-Because the alarm is now the only thing enforcing expiry, a token without an
-`exp` claim can hold a socket forever. So the upgrade gate rejects it, the same
-way it already rejected tokens without a `jti`:
+One catch: the alarm is now the only thing enforcing expiry, so a token without
+an `exp` claim could hold a socket with no time limit. The upgrade gate rejects
+it, the same way it already rejected tokens without a `jti`:
 
 ```ts
 if (!decoded.exp) return json({ error: "Invalid token" }, 401);
 ```
 
-That is the part worth double checking whenever you delete a redundant guard.
-The guard was redundant, but something else has to be carrying the weight, and
-you should be able to point at it.
+When you delete a redundant guard, something else has to carry the weight. You
+should be able to point at it.
 
-## What the docs do not tell you
+## 2 other fixes I almost shipped
 
-I wrote "Cloudflare cuts idle sockets after 100 seconds" in an internal note and
-then went looking for the source. It is not in Cloudflare's documentation. The
-official page says only that the connection closes when no data flows "for a
-period of time". The 100 second figure comes from third party guides and
-community threads, mostly describing proxied origins rather than Workers.
+### Delete the ping completely
 
-So the existence of an idle cutoff is documented. The number is not. Pick a
-heartbeat interval with a wide margin, and do not build anything clever on top of
-a number nobody published. 30 seconds it is.
+If a push wakes the object anyway, why keep a heartbeat? Because a push only
+reaches the user if the socket still exists.
 
-## The numbers
+Without a keepalive the idle connection gets cut and the client reconnects. That
+costs a full handshake, a JWT verify, a database read against 2 tables and an
+object wake, every cycle. Any notification pushed during the gap lands on zero
+sockets and is lost.
 
-Per socket, per hour:
+### Keep a slow ping to prove the object is alive
 
-- Object wakes caused by the heartbeat: 144 to 0
-- Database reads caused by the heartbeat: 144 to 0
-- Billed wall time from the heartbeat: about 13 seconds to 0
+My first instinct was a real ping every 5 minutes. I had read a blog post warning
+that the edge answers protocol pings on your behalf, so a pong does not prove
+your object is alive.
 
-At 100 users with 2 tabs each, that is roughly 21 million object invocations and
-21 million database reads a month that simply stop happening. The object now
-wakes when a notification actually arrives, which is what hibernation was for in
-the first place.
+True, but it does not matter here:
 
-The lesson is not "use auto response". It is that a comment claiming an
-optimisation is not an optimisation, and a guard is only doing work if you can
-name the case it catches.
+- While the object hibernates, the **runtime** holds the socket. The object is not
+  supposed to be in memory.
+- When the object really shuts down, for example on a code update,
+  ["WebSocket connections are terminated automatically"](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/#shutdown-behavior).
+  The client gets disconnected and reconnects.
 
----
+So the slow ping would have been ceremony.
 
-**References**
+## Does Cloudflare close idle WebSockets after 100 seconds?
 
-- [Durable Objects: `DurableObjectState` API](https://developers.cloudflare.com/durable-objects/api/state/)
-- [Durable Objects: use WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)
-- [Durable Objects: lifecycle](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/)
-- [Durable Objects: pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
-- [Workers best practices](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/)
-- [Cloudflare network: WebSockets](https://developers.cloudflare.com/network/websockets/)
+I wrote exactly that in an internal note, then went looking for the source. I
+could not find the number in Cloudflare's WebSocket docs. The
+[official page](https://developers.cloudflare.com/network/websockets/#idle-timeout)
+only says the connection closes when no data is transmitted in either direction
+"for a period of time", and tells you to implement a heartbeat.
+
+The 100 second figure came from third party guides and community threads, mostly
+about proxied origins, not Workers. So pick an interval with a wide margin and do
+not build anything clever on a number nobody published. 30 seconds it is.
+
+## What the heartbeat cost, before and after
+
+For 1 open socket, per hour, at 1 ping every 25 seconds:
+
+| Caused by the heartbeat | Before | After |
+| --- | --- | --- |
+| Object wakes | 144 | 0 |
+| Database reads | 144 | 0 |
+| Billed wall time | about 13 seconds | 0 |
+
+At 100 users with 2 tabs each, open all day and all month, that is roughly 21
+million handler runs, and up to 21 million database reads, that stop happening.
+
+The Durable Objects bill is smaller than that sounds. By the
+[pricing page](https://developers.cloudflare.com/durable-objects/platform/pricing/),
+20 incoming WebSocket messages count as 1 request, so 21 million pings are about
+1 million requests. At 92ms each they use about 250,000 GB-s, under the 400,000
+included in the paid plan.
+
+The same page says auto responses add no duration charge. It does not clearly say
+whether those pings still count as incoming messages, so I would not promise you
+"free".
+
+What you do get is an object that sleeps until a notification arrives, and logs
+you can read. And for me, 2 lessons: a comment claiming an optimisation is not an
+optimisation, and a guard is only doing work if you can name the case it catches.
