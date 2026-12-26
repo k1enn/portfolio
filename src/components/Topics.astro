@@ -1,0 +1,45 @@
+---
+// Tag links with post counts, above a full post list.
+import { groupByTag, isTopic, tagUrl, type Post } from "../utils/posts";
+
+export interface Props {
+  posts: Post[];
+}
+
+// The row stays short however many tags exist; the rest opens on click.
+const LIMIT = 8;
+const topics = groupByTag(Astro.props.posts).filter(isTopic);
+const top = topics.slice(0, LIMIT);
+const rest = topics.slice(LIMIT);
+---
+
+<nav class="topic-nav" aria-label="Topics">
+  {[top, rest].map((group, i) => {
+    const list = (
+      <ul class="topics">
+        {group.map(({ label, posts }) => (
+          <li><a href={tagUrl(label)}>{label} <span>{posts.length}</span></a></li>
+        ))}
+      </ul>
+    );
+    if (i === 0) return list;
+    return group.length > 0 && <details><summary>{group.length} more</summary>{list}</details>;
+  })}
+</nav>
+
+<style>
+  .topic-nav { margin-bottom: 1.5rem; }
+  .topic-nav summary { width: fit-content; padding: 10px 0; font: var(--type-meta); color: var(--muted); cursor: pointer; }
+  .topic-nav summary:hover { color: var(--fg); }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .topics a {
+    display: block;
+    padding: 5px 10px;
+    font: var(--type-meta);
+    font-weight: 500;
+    border: 1px solid var(--border);
+  }
+  .topics span { color: var(--muted); }
+  .topics a:hover, .topics a:focus-visible { background: var(--fg); color: var(--surface); }
+  .topics a:is(:hover, :focus-visible) span { color: inherit; }
+</style>

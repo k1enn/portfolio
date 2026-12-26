@@ -3,12 +3,13 @@ import Layout from "../../layouts/Layout.astro";
 import PostList from "../../components/PostList.astro";
 import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
-import { getCollection } from "astro:content";
+import Topics from "../../components/Topics.astro";
 import { TABS } from "../../data/tabs";
+import { getPosts } from "../../utils/posts";
 import { postItem } from "../../utils/post-schema";
 
 const blog = TABS.find((t) => t.id === "blog")!;
-const posts = await getCollection("blog", ({ data }) => (import.meta.env.PROD ? !data.draft : true));
+const posts = await getPosts();
 ---
 
 <Layout
@@ -23,7 +24,8 @@ const posts = await getCollection("blog", ({ data }) => (import.meta.env.PROD ? 
       <SectionHeading as="h1" cmd="ls -l">Writing</SectionHeading>
       {import.meta.env.DEV && <p class="out-muted"><a href="/__write#new">+ write a new post</a></p>}
 
-      <PostList />
+      <Topics posts={posts} />
+      <PostList posts={posts} />
     </Terminal>
   </main>
 </Layout>

@@ -1,39 +1,31 @@
 ---
-// All posts, newest first, as PostCard rows. Used by /blog and the home blog tab.
-import { getCollection } from "astro:content";
+// Posts as PostCard rows. Used by /blog, the home blog tab, tag pages and "keep reading".
 import { getImage } from "astro:assets";
 import PostCard from "./PostCard.astro";
+import { firstImage, type Post } from "../utils/posts";
 
-// Drafts are hidden in production builds, shown in dev.
-const posts = (await getCollection("blog", ({ data }) =>
-  import.meta.env.PROD ? !data.draft : true
-)).sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
-
-// Post images live next to the posts, so a thumb needs the built asset, not the raw "./images/x.png" path.
-const blogImages = import.meta.glob<{ default: ImageMetadata }>("../content/blog/images/*", { eager: true });
-
-// First markdown image in a post body, as a 400w webp (thumbs render at most 320px wide).
-async function firstImage(body = "") {
-  const src = body.match(/!\[[^\]]*\]\(([^)\s]+)/)?.[1];
-  const local = src && blogImages[src.replace("./", "../content/blog/")];
-  return local ? (await getImage({ src: local.default, width: 400 })).src : src;
+export interface Props {
+  posts: Post[];
 }
-const thumbs = await Promise.all(posts.map((post) => firstImage(post.body)));
+
+const { posts } = Astro.props;
+
+// 400w webp: thumbs render at most 320px wide.
+const thumb = async (post: Post) => {
+  const image = firstImage(post);
+  return image && (await getImage({ src: image.src, width: 400, quality: 60 })).src;
+};
+const thumbs = await Promise.all(posts.map(thumb));
 ---
 
 {posts.length === 0 ? (
   <p class="out-muted">No posts yet. Check back soon.</p>
 ) : (
   <div class="blog-list">
-    {posts.map((post, i) => (
-      <PostCard
-        slug={post.id}
-        title={post.data.title}
-        description={post.data.description}
-        publishDate={post.data.publishDate}
-        tags={post.data.tags}
-        image={thumbs[i]}
-      />
-    ))}
+    {posts.map((post, i) => <PostCard post={post} image={thumbs[i]} />)}
   </div>
 )}
+
+<style>
+  .blog-list { max-width: 60rem; }
+</style>

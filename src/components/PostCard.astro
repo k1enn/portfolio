@@ -1,16 +1,13 @@
 ---
-import { slugify } from "../utils/slugify";
+import { minutes, postUrl, tagUrl, type Post } from "../utils/posts";
 
 export interface Props {
-  slug: string;
-  title: string;
-  description: string;
-  publishDate: Date;
-  tags?: string[];
+  post: Post;
   image?: string;
 }
 
-const { slug, title, description, publishDate, tags = [], image } = Astro.props;
+const { post, image } = Astro.props;
+const { title, description, publishDate, tags } = post.data;
 const dateLabel = publishDate.toLocaleDateString("en-US", {
   year: "numeric",
   month: "short",
@@ -20,18 +17,18 @@ const isoDate = publishDate.toISOString().slice(0, 10);
 ---
 
 <article class="post-card">
-  <a class="post-card-link" href={`/blog/${slug}`}>
-    <span class="post-ls"><time datetime={isoDate}>{dateLabel}</time></span>
+  <a class="post-card-link" href={postUrl(post)}>
+    <span class="post-ls"><time datetime={isoDate}>{dateLabel}</time> · {minutes(post)} min read</span>
     <h3 class="post-title">{title}</h3>
     {image && (
-      <img class="post-thumb" data-src={image} alt="" loading="lazy" decoding="async" />
+      <img class="post-thumb" src={image} alt="" loading="lazy" decoding="async" />
     )}
     <p class="post-desc">{description}</p>
   </a>
   {tags.length > 0 && (
     <ul class="tags">
       {tags.map((tag) => (
-        <li><a class="post-tag" href={`/tags/${slugify(tag)}`}>{tag}</a></li>
+        <li><a class="post-tag" href={tagUrl(tag)}>{tag}</a></li>
       ))}
     </ul>
   )}
@@ -40,7 +37,7 @@ const isoDate = publishDate.toISOString().slice(0, 10);
 <style>
   .post-card {
     border-top: 1px dashed var(--line);
-    padding: 18px 0;
+    padding: 24px 0;
   }
   .post-card-link {
     display: grid;
@@ -53,14 +50,12 @@ const isoDate = publishDate.toISOString().slice(0, 10);
     text-underline-offset: 3px;
   }
   .post-ls {
-    font-size: 0.8rem;
+    font: var(--type-meta);
     color: var(--muted);
     white-space: pre-wrap;
   }
   .post-title {
-    font-size: 1.05rem;
-    line-height: 1.35;
-    font-weight: 800;
+    font: var(--type-title);
   }
   .post-thumb {
     display: block;
@@ -68,11 +63,10 @@ const isoDate = publishDate.toISOString().slice(0, 10);
     max-width: 320px;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border: 2px solid var(--border);
+    border: 1px solid var(--border);
   }
   .post-desc {
-    font-size: 0.88rem;
-    line-height: 1.6;
+    font: var(--type-body);
     color: var(--muted-strong);
   }
   @media (min-width: 640px) {
