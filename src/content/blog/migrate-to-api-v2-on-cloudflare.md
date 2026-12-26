@@ -1,34 +1,41 @@
 ---
-title: "Migrate a legacy API to Elysia on Cloudflare Workers, 1 route at a time"
-description: "About my old API built from last year which have to migrate to actual one with proper framework and design"
+title: "Strangler Fig on Cloudflare Workers: legacy API to Elysia"
+description: "Move a legacy API to Elysia on Cloudflare Workers 1 route at a time: service binding, wildcard fallback to the old worker, a rollback flag, and the traps."
 publishDate: 2026-09-05
+updatedDate: 2026-12-26
 tags: ["Cloudflare", "Design Pattern", "DevOps"]
 draft: false
 ---
 
-## Why move at all
+> **Short answer:** Put a new Elysia worker (v2) in front of the old one (v1) and connect them with a [service binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/). Migrated routes are handled in v2. A wildcard `.all("/*")` sends everything else to `env.V1.fetch(request)`, so you can move 1 route at a time and clients keep the same API.
 
-The old backend had no framework. Routing, validation and error handling were
-hand rolled and inconsistent. Every new endpoint copied the mess of the endpoint
-next to it. A rewrite in one shot was too risky, so the Strangler Fig pattern was
-the obvious fit: stand a new app in front, move 1 route at a time, and let the
-old app keep serving everything not migrated yet.
+My old backend had no framework. Routing, validation and error handling were hand
+rolled and inconsistent, and every new endpoint copied the mess of the endpoint
+next to it.
 
-## The shape
+A rewrite in 1 shot was too risky. So I used the
+[Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig):
+stand a new app in front, move 1 route at a time, and let the old app keep serving
+everything not migrated yet.
+
+## How v2 sits in front of the old worker
 
 <div class="medium">
 
-![Strangler pattern diagram](./images/strangler-pattern.webp)
+![Diagram: the frontend sends HTTPS API calls to the Elysia v2 worker, whose wildcard route forwards to the v1 worker over a service binding, while WebSocket traffic goes straight to v1. Both workers share D1 and KV](./images/strangler-pattern.webp)
 
 </div>
 
-v1 keeps running untouched. Clients only ever talk to v2. No dual routing in the
-frontend, no path list in a CDN rule.
+v1 keeps running untouched. For HTTP, clients only ever talk to v2. No dual routing
+in the frontend, no path list in a CDN rule. WebSocket is the exception, more on
+that below.
 
-## 1. Bind v1 into v2
+## Bind the old worker with a service binding
 
-Service bindings are worker to worker calls inside Cloudflare. No public internet
-hop, no extra latency, no auth headers to manage.
+A service binding is a worker to worker call inside Cloudflare. There is no public
+internet hop, no auth between the 2 workers to manage, and
+[no added latency](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/)
+according to the docs.
 
 ```toml
 # wrangler.toml (v2 app)
@@ -52,13 +59,29 @@ name = "my-api-v2-staging"
 [[env.staging.services]]
 binding = "V1"
 service = "my-api-v1-staging"
+
+# d1_databases is not inherited, declare it again for staging
 ```
 
-Type it so `env.V1` is not `any`:
+3 things to know about this file:
+
+- **Deploy v1 first.** If the worker you bind to does not exist yet, the v2 deploy
+  fails. Same for staging.
+- **Bindings are not inherited by environments.** `env.staging` needs
+  [its own copy](https://developers.cloudflare.com/workers/wrangler/environments/)
+  of every binding, D1 included.
+- **Elysia wants `compatibility_date` at `2025-06-01` or later.** It
+  [does not need](https://elysiajs.com/integrations/cloudflare-worker) `nodejs_compat`
+  itself, so keep that flag only if your own code or packages use Node APIs.
+
+### Fix "Property 'V1' does not exist on type 'Env'"
+
+`import { env } from "cloudflare:workers"` reads its type from `Cloudflare.Env`, so
+that is the interface to extend:
 
 ```ts
 // src/env.d.ts
-declare module "cloudflare:workers" {
+declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
     V1: Fetcher;
@@ -68,10 +91,11 @@ declare module "cloudflare:workers" {
 }
 ```
 
-## 2. The root app and the wildcard
+Or run `npx wrangler types` and let it
+[generate the types](https://developers.cloudflare.com/workers/languages/typescript/)
+from your config.
 
-The wildcard must be registered last. Everything above it wins, everything below
-it does not exist.
+## Proxy unmigrated routes with an Elysia wildcard
 
 ```ts
 // src/index.ts
@@ -90,6 +114,7 @@ const app = new Elysia({ adapter: CloudflareAdapter })
   .get("/", () => ({ status: "ok", version: VERSION }));
 
 // Temporary flag, remove later. The end state is a plain .use(authRoutes)
+// Read once at startup, see the feature flag section for the catch
 if (env.AUTH_V2 === "on") app.use(authRoutes);
 
 export default app
@@ -104,11 +129,23 @@ export default app
   .compile();
 ```
 
-## 3. One resource, 3 files
+Elysia picks routes by type, not by the order you wrote them:
+[static first, then dynamic, then wildcard](https://elysiajs.com/essential/route).
+So `/*` only gets what no other route matched.
 
-Keep every migrated resource in the same shape. Boring is the point.
+I still register it last, because order does matter for hooks. An Elysia hook
+[only applies to routes registered after it](https://elysiajs.com/essential/life-cycle),
+so `cors` has to come before the wildcard.
 
-```
+The fallback also works per method. If v2 only has `POST /api/users`, then
+`GET /api/users` still goes to v1. You can really move 1 endpoint, not a whole
+resource.
+
+## Give every migrated resource the same 3 files
+
+Boring is the point.
+
+```text
 src/routes/users/
   index.ts   controller: auth, role checks, status codes
   model.ts   validation schemas only
@@ -151,14 +188,18 @@ export const usersRoutes = new Elysia({ name: "users", prefix: "/api/users" })
   .post("/", ({ body, db }) => repo.create(db, body), { body: "user.create" });
 ```
 
-Every instance gets a `name`, so a repeated `.use()` dedupes instead of
-registering the routes twice.
+Every instance gets a `name`. When 2 routers `.use()` the same named plugin, Elysia
+[dedupes it](https://elysiajs.com/essential/plugin), so its hooks do not run twice.
 
-## 4. Match the old response shape exactly
+## Match the old response shape exactly
 
 The new endpoint must return the same body the old one returned, field for field,
-status for status. Clients cannot tell the difference, so nothing on the frontend
-has to change during the migration.
+status for status. Then clients cannot tell the difference, and the frontend code
+that reads those responses does not change.
+
+Validation is where this breaks first. When a body fails the schema, Elysia answers
+with 422 and its own error JSON, which is not what my old API sent. So the schema
+stays loose and the check is done by hand:
 
 ```ts
 // model.ts
@@ -179,10 +220,9 @@ export const missingFields = (body: Record<string, unknown>, keys: string[]) => 
 
 Ugly? Yes. But the contract is the contract until every client is migrated.
 
-## 5. The feature flag
+## Cut over and roll back with a feature flag
 
-`AUTH_V2` above is a secret, not a code change. Cut over and roll back without a
-deploy:
+`AUTH_V2` is a secret, so switching auth to v2 needs no code change:
 
 ```bash
 # cut over
@@ -192,39 +232,92 @@ wrangler secret put AUTH_V2 --env staging   # value: on
 wrangler secret put AUTH_V2 --env staging   # value: off
 ```
 
-Locally use `.dev.vars`, which is read at boot, so restart wrangler after editing:
+`wrangler secret put` still
+[creates a new version and deploys it](https://developers.cloudflare.com/workers/configuration/secrets/)
+right away. You just skip the build and the commit.
 
+### The catch: a flag read at startup can stay stale
+
+My `if (env.AUTH_V2 === "on")` runs once, when the worker starts. When only a binding
+changes, Cloudflare
+[may reuse isolates that are already running](https://developers.cloudflare.com/workers/runtime-apis/bindings/#making-changes-to-bindings),
+so some requests can keep the old value. Not what you want in a rollback.
+
+Reading the flag on every request avoids that. Build both apps once, then choose:
+
+```ts
+const build = (authV2: boolean) => {
+  const app = new Elysia({ adapter: CloudflareAdapter })
+    .use(cors)
+    .use(usersRoutes)
+    .get("/", () => ({ status: "ok", version: VERSION }));
+  if (authV2) app.use(authRoutes);
+  return app.all("/*", proxyToV1).compile(); // same wildcard handler as above
+};
+
+const withAuth = build(true);
+const withoutAuth = build(false);
+
+export default {
+  fetch: (request: Request, env: Cloudflare.Env) =>
+    (env.AUTH_V2 === "on" ? withAuth : withoutAuth).fetch(request),
+};
 ```
+
+### Test the flag locally
+
+Use `.dev.vars`. It is read at boot, so restart wrangler after editing:
+
+```ini
 # backend-v2/app/.dev.vars  (gitignored)
 JWT_SECRET=same-as-v1
 AUTH_V2=on
 ```
 
-This single flag is a testing crutch, not the end state. A real setup keeps a list
-of endpoints allowed on v2 and checks against it. I plan to delete this flag once
-the cutover is done, so do not copy it as a pattern.
+Then verify the flag actually did something. A flag on a service nobody calls is a
+very quiet no op.
 
-Verify the flag actually did something. A flag on a service nobody calls is a very
-quiet no op. Which brings us to the part that wastes the most time.
+This single flag is a testing crutch, and I plan to delete it once the cutover is
+done. A real setup keeps a list of endpoints allowed on v2 and checks against it.
 
 ## What actually cost me time
 
-**HTTP goes to v2, WebSocket stays on v1.** The frontend on Cloudflare Pages had
-1 base URL for everything. The v2 worker only fronts the REST API, so the socket
-client kept pointing at v1. Split the config: an API base URL and a separate
-socket URL, otherwise the socket connects to a worker that has no upgrade handler.
+### WebSocket has to stay on v1
 
-**Know exactly which directory the build runs in.** Cloudflare Pages runs the
-build from the root directory you configure, and every path in the build settings
-is relative to it. The runtime also has to be pinned, so set `BUN_VERSION=1.4.0`
-as an environment variable, or the build picks a version your lockfile does not
-match.
+The frontend on Cloudflare Pages had 1 base URL for everything, but my v2 worker only
+fronts the REST API. So I split the config: an API base URL that points at v2, and a
+separate socket URL that still points at v1.
 
-**The backend has no build command in Pages.** Pages builds the frontend only.
-The worker is deployed by wrangler, not by Pages. Leaving a build command there
-makes Pages try to build the backend and fail for no reason.
+If you want to send sockets through the wildcard instead, check any helper that
+rebuilds the response. A `new Response(body, { status, headers })` drops the
+[`webSocket` property](https://developers.cloudflare.com/workers/runtime-apis/response/)
+and the upgrade fails. Use `new Response(response.body, response)` to keep it. For keeping the socket alive after that, I wrote about
+[WebSocket heartbeats on Durable Objects](/blog/websocket-heartbeat-durable-objects/).
 
-**JWT_SECRET must be identical in v1 and v2.** Both apps sign and verify the same
-tokens. A request can start on v2, get proxied to v1, and still has to validate.
-Different secrets means every proxied request looks unauthenticated, and the error
-you see looks nothing like a config problem.
+### Pages builds from the root directory you configure
+
+Every path in the build settings is relative to
+[that directory](https://developers.cloudflare.com/pages/configuration/build-configuration/),
+so know exactly which one it is. Pin the runtime too. I set `BUN_VERSION=1.4.0` as an
+environment variable, otherwise Pages uses
+[its own default](https://developers.cloudflare.com/pages/configuration/build-image/),
+which may not match your lockfile.
+
+### Pages should not build the backend
+
+Pages builds the frontend only. The worker is deployed by wrangler. Leave a backend
+build command there and Pages tries to build the backend and fails for no reason.
+
+### JWT_SECRET must be identical in v1 and v2
+
+Both apps sign and verify the same tokens. A request can start on v2, get proxied to
+v1, and still has to validate. With different secrets, every proxied request looks
+unauthenticated, and the error you see looks nothing like a config problem.
+
+## The order to do it in
+
+1. Deploy v2 with only the wildcard, so v1 still answers everything.
+2. Point the API base URL at v2. Leave the socket URL on v1.
+3. Move 1 route, with the same body and the same status codes.
+4. Check that v2 is really the one answering, then move the next one.
+5. When the wildcard gets no more traffic, v1 can go.
