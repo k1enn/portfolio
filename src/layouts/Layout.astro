@@ -16,7 +16,9 @@ export interface Props {
   // Breadcrumb trail after Home, ending with this page. Omit on the home page.
   crumbs?: { name: string; path: string }[];
   // Set on blog posts: the page is an article (og:type + BlogPosting).
-  article?: { headline: string; published: Date; modified?: Date; tags: string[] };
+  article?: { headline: string; published: Date; modified?: Date; tags: string[]; image?: { src: string; alt: string } };
+  // Keeps a thin page out of search results; its links are still followed.
+  noindex?: boolean;
 }
 
 const SITE_URL = "https://k1en.me";
@@ -28,7 +30,10 @@ const {
   items,
   crumbs,
   article,
+  noindex = false,
 } = Astro.props;
+
+const image = article?.image && { src: new URL(article.image.src, SITE_URL).toString(), alt: article.image.alt };
 
 const canonical = Astro.url.pathname === "/" ? SITE_URL : new URL(Astro.url.pathname, SITE_URL).toString();
 
@@ -103,6 +108,7 @@ const page = article
       "author": { "@id": ID.person },
       "publisher": { "@id": ID.person },
       "keywords": article.tags,
+      ...(image && { "image": image.src }),
     }
   : {
       "@type": type,
@@ -129,8 +135,7 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Trung Kien (Dinh Trung Kien)" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
     <link rel="canonical" href={canonical} />
 
     <meta name="geo.region" content="VN" />
@@ -160,8 +165,15 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
       </>
     )}
 
-    <!-- No og:image on purpose: shared links show title and description only. -->
-    <meta name="twitter:card" content="summary" />
+    <!-- Posts share their first image; other pages show title and description only. -->
+    {image && (
+      <>
+        <meta property="og:image" content={image.src} />
+        <meta property="og:image:alt" content={image.alt} />
+        <meta name="twitter:image" content={image.src} />
+      </>
+    )}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
@@ -172,7 +184,7 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
     <link rel="me" href="https://github.com/k1enn" />
     <link rel="me" href="https://linkedin.com/in/k1enn" />
 
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-v2.woff2" crossorigin />
 
     <script is:inline>
       (function () {
@@ -183,13 +195,15 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
           }
         } catch (e) {}
       })();
-      // Fetch images only after `load`, so `load` does not wait on them.
-      addEventListener("load", function () {
-        document.querySelectorAll("img[data-src]").forEach(function (img) {
-          if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-          img.src = img.dataset.src;
-        });
-      });
+    </script>
+
+    <!-- Fetch the next page before the tap, so it opens without a network wait: the top 3 posts of a list right away, other posts when in view, the rest on hover. Prefetch, not prerender: a prerendered post would count a view. -->
+    <script is:inline type="speculationrules">
+      { "prefetch": [
+        { "where": { "selector_matches": ".term-panes > .blog-list > .post-card:nth-child(-n+3) .post-card-link" }, "eagerness": "immediate" },
+        { "where": { "selector_matches": ".post-card-link" }, "eagerness": "eager" },
+        { "where": { "href_matches": "/*" }, "eagerness": "moderate" }
+      ] }
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
