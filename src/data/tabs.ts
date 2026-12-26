@@ -48,7 +48,7 @@ const tabs: Tab[] = [
     href: "/blog/",
     label: "blog",
     path: "~/blog",
-    description: "Notes on back-end development, systems, and what I learn.",
+    description: "Real errors and how I fixed them: Proxmox homelab, GitLab Runner, Cloudflare Workers and Durable Objects, plus notes from AWS community events.",
   },
   {
     id: "contact",
