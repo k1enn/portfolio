@@ -2397,7 +2397,7 @@
 
     /**
      * Horizon Line.
-     * Consists of two connecting lines. Randomly assigns a flat / bumpy horizon.
+     * Consists of connecting lines. Randomly assigns a flat / bumpy horizon.
      * @param {HTMLCanvasElement} canvas
      * @param {Object} spritePos Horizon position in sprite.
      * @constructor
@@ -2408,13 +2408,13 @@
         this.canvasCtx = canvas.getContext('2d');
         this.sourceDimensions = {};
         this.dimensions = HorizonLine.dimensions;
-        this.sourceXPos = [this.spritePos.x, this.spritePos.x +
-            this.dimensions.WIDTH];
-        this.xPos = [];
+        // Ground pieces from left to right, enough to cover the canvas.
+        this.pieces = [];
         this.yPos = 0;
         this.bumpThreshold = 0.5;
 
         this.setSourceDimensions();
+        this.fill();
         this.draw();
     };
 
@@ -2449,7 +2449,6 @@
                 this.dimensions[dimension] = HorizonLine.dimensions[dimension];
             }
 
-            this.xPos = [0, HorizonLine.dimensions.WIDTH];
             this.yPos = HorizonLine.dimensions.YPOS;
         },
 
@@ -2464,35 +2463,27 @@
          * Draw the horizon line.
          */
         draw: function () {
-            this.canvasCtx.drawImage(Runner.imageSprite, this.sourceXPos[0],
-                this.spritePos.y,
-                this.sourceDimensions.WIDTH, this.sourceDimensions.HEIGHT,
-                this.xPos[0], this.yPos,
-                this.dimensions.WIDTH, this.dimensions.HEIGHT);
-
-            this.canvasCtx.drawImage(Runner.imageSprite, this.sourceXPos[1],
-                this.spritePos.y,
-                this.sourceDimensions.WIDTH, this.sourceDimensions.HEIGHT,
-                this.xPos[1], this.yPos,
-                this.dimensions.WIDTH, this.dimensions.HEIGHT);
+            this.pieces.forEach(function (piece) {
+                this.canvasCtx.drawImage(Runner.imageSprite, piece.sourceX,
+                    this.spritePos.y,
+                    this.sourceDimensions.WIDTH, this.sourceDimensions.HEIGHT,
+                    piece.x, this.yPos,
+                    this.dimensions.WIDTH, this.dimensions.HEIGHT);
+            }, this);
         },
 
         /**
-         * Update the x position of an indivdual piece of the line.
-         * @param {number} pos Line position.
-         * @param {number} increment
+         * Drop pieces that left the screen and add new ones up to the right edge.
+         * canvas.width is in device pixels, so it is never less than the visible width.
          */
-        updateXPos: function (pos, increment) {
-            var line1 = pos;
-            var line2 = pos == 0 ? 1 : 0;
-
-            this.xPos[line1] -= increment;
-            this.xPos[line2] = this.xPos[line1] + this.dimensions.WIDTH;
-
-            if (this.xPos[line1] <= -this.dimensions.WIDTH) {
-                this.xPos[line1] += this.dimensions.WIDTH * 2;
-                this.xPos[line2] = this.xPos[line1] - this.dimensions.WIDTH;
-                this.sourceXPos[line1] = this.getRandomType() + this.spritePos.x;
+        fill: function () {
+            var width = this.dimensions.WIDTH;
+            while (this.pieces.length && this.pieces[0].x <= -width) {
+                this.pieces.shift();
+            }
+            var next = this.pieces.length ? this.pieces[this.pieces.length - 1].x + width : 0;
+            for (; next < this.canvas.width; next += width) {
+                this.pieces.push({ x: next, sourceX: this.spritePos.x + this.getRandomType() });
             }
         },
 
@@ -2504,11 +2495,8 @@
         update: function (deltaTime, speed) {
             var increment = Math.floor(speed * (FPS / 1000) * deltaTime);
 
-            if (this.xPos[0] <= 0) {
-                this.updateXPos(0, increment);
-            } else {
-                this.updateXPos(1, increment);
-            }
+            this.pieces.forEach(function (piece) { piece.x -= increment; });
+            this.fill();
             this.draw();
         },
 
@@ -2516,8 +2504,8 @@
          * Reset horizon to the starting position.
          */
         reset: function () {
-            this.xPos[0] = 0;
-            this.xPos[1] = HorizonLine.dimensions.WIDTH;
+            this.pieces = [];
+            this.fill();
         }
     };
 
