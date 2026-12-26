@@ -1,26 +1,27 @@
 ---
-title: "A power cut, a dying disk, and an AI agent with root on my homelab"
-description: "My Proxmox node dropped to an initramfs shell after a power cut. How I got the VMs off a dying RAID0 disk with a live USB, ddrescue and Claude Code over SSH"
+title: "Proxmox stuck at initramfs: getting VMs off a dying disk"
+description: "Buffer I/O error, a missing btrfs device, no boot after a power cut. How I got my VMs off a dying RAID0 disk with a live USB, ddrescue and an AI agent."
 publishDate: 2026-12-24
+updatedDate: 2026-12-26
 tags: ["Homelab", "Proxmox", "Linux", "Incident"]
 draft: false
 ---
 
-One day `pc1` disappeared from the network after a sudden power cut. I have no
-UPS, so it went down hard. `pc1` is the Xeon desktop in my
-[3 node homelab](/blog/setup-homelab), and it holds most of my lab VMs.
+> **Short answer:** if Proxmox drops to `(initramfs)` with `Buffer I/O error` lines, 1 of your disks is probably failing, so do not repair anything on it. Boot a live USB, image every disk with `ddrescue`, and get the VM disks out of the images. Then reinstall Proxmox on a healthy drive. If you need that data, power the machine off now and read [the warnings](#before-you-try-this-on-your-own-disk) first.
+
+`pc1` disappeared from the network after a sudden power cut. I have no UPS, so
+it went down hard. It is the Xeon desktop in my
+[3 node Proxmox homelab](/blog/setup-homelab/), and it holds most of my lab VMs.
 
 I turned it back on, plugged it into the TV and got this.
 
 <div class="medium">
 
-![pc1 stuck at an initramfs shell on the TV, with my laptop in front of it running Claude Code](./images/homelab-tv-initramfs.webp)
+![Proxmox node pc1 stuck at the initramfs shell on a TV, with my laptop in front of it running Claude Code](./images/homelab-tv-initramfs.webp)
 
 </div>
 
----
-
-## The screen
+## Buffer I/O error and a missing btrfs device
 
 ```text
 [   46.194602] Buffer I/O error on dev sda3, logical block 6, async page read
@@ -49,11 +50,16 @@ Enter 'help' for a list of built-in commands.
 I reseated the cables and swapped the drives around. Same screen. So I decided
 to ask AI =)))) and read some docs next to it.
 
-The log has 2 facts in it. `sda3` returns I/O errors from its first blocks, and
-btrfs says device 2 is missing. The root filesystem was spread over 2 old
-laptop hard drives, and 1 of them stopped answering properly.
+The log has 2 facts in it:
 
-## Live USB, then give the agent SSH
+- `Buffer I/O error on dev sda3`: the disk fails to read its first blocks.
+- `devid 2 ... is missing`: btrfs cannot find 1 of the disks it needs, so
+  `open_ctree` fails and there is no root to boot from.
+
+The root filesystem was spread over 2 old laptop hard drives, and 1 of them
+stopped answering properly.
+
+## Boot a live USB and open SSH
 
 An initramfs shell has almost no tools and no network. I already had a USB
 stick with CachyOS live on it, so I booted that. The same disk complained
@@ -84,56 +90,79 @@ ip -br addr
 ![Terminal on the CachyOS live USB: password set, sshd started, pc1 has the address 192.168.1.127](./images/homelab-live-usb-ssh.webp)
 
 Then I copied my public key over from my laptop and let Claude Code work on
-`pc1` through SSH. The rule for this part was read only. No repair, no write to
-either disk.
+`pc1` through SSH, with root. The rule for this part was read only. No repair,
+no write to either disk.
 
-## What was wrong
+## SMART said PASSED while the disk was dying
 
 The 500 GB WD drive was dying slowly. SMART still said `PASSED`, with 249
 reallocated sectors. Sectors waiting for reallocation went up from 2 to 646
-while we were reading it. Do not trust the word `PASSED`.
+while we were reading it. Do not trust the word `PASSED`, look at the sector
+counts.
 
 I cannot prove the power cut killed it. The drive may have been failing for a
 while, and the reboot is when I found out.
 
-![Hand drawn sketch of the 2 disks. The top one is healthy, the bottom one is dying, with a red block at its very start](./images/homelab-raid0-sketch.webp)
+![Hand drawn sketch of the 2 btrfs RAID0 disks: the top one is healthy, the bottom one is dying, with a red unreadable block at its very start](./images/homelab-raid0-sketch.webp)
+
+## Why btrfs called a readable disk missing
 
 The very first 4 KiB of the partition was unreadable. Btrfs keeps nothing
-there, its superblock starts at 64 KiB. But the tools that detect filesystems
-read the start of the partition first, hit the error and gave up. So the disk
-was "missing" while most of it was still readable.
+there, [its superblock starts at 64 KiB](https://btrfs.readthedocs.io/en/latest/btrfs-man5.html).
+But the tools that detect filesystems read the start of the partition first, hit
+the error and gave up. So the disk was "missing" while most of it was still readable.
 
-Pointing btrfs at the partition by hand was enough to mount it:
+Pointing btrfs at the partition by hand was enough to mount it. `ro` alone is
+not fully read only, because btrfs can still replay its log, so it needs
+`rescue=nologreplay` too:
 
 ```bash
 btrfs device scan /dev/sda3
 mount -t btrfs -o ro,rescue=nologreplay,device=/dev/sda3 /dev/sdb3 /mnt/r
 ```
 
+This still reads from the dying drive. If you need the data, image it first and
+mount the images on another machine.
+
 All my VM disks were there. The bad news is that data, metadata and system were
 all RAID0. Half of everything lived on the dying drive, with no second copy.
 
-## Getting the data out
+## Image the failing disks with ddrescue
 
-AI generated because me draw too bad
+This was the whole plan. The picture is AI generated because me draw too bad.
 
-![Rescue flow: both disks are imaged to the laptop with ddrescue, VM disks are rebuilt and checked there, then copied to a fresh Proxmox install on the Samsung drive](./images/homelab-rescue-flow.webp)
+![Proxmox rescue flow: both disks are imaged to the laptop with ddrescue, VM disks are rebuilt and checked there, then copied to a fresh Proxmox install on the Samsung drive](./images/homelab-rescue-flow.webp)
 
-**Copying files failed.** `tar` ran into read errors straight away, in `/etc` and
+Copying files failed. `tar` ran into read errors straight away, in `/etc` and
 in the VM disks, and every retry put more load on the drive.
 
-**Imaging worked.** `ddrescue` takes the easy parts first and comes back for the
-bad ones, and it can resume. We only imaged the regions btrfs had allocated,
-about 80 GiB per disk.
+Imaging worked. [ddrescue](https://www.gnu.org/software/ddrescue/manual/ddrescue_manual.html)
+takes the easy parts first and comes back for the bad ones, and with a map file
+it can resume. Unmount the disk before you start. We only imaged the
+regions btrfs had allocated, about 80 GiB per disk.
 
 ```bash
 ddrescue -d -n -b 4096 -m used.map /dev/sda3 sda3.img sda3.map
 ```
 
+- `-d` reads the disk directly and skips the kernel cache.
+- `-n` skips the slow scraping of bad areas. Run it again without `-n` later to
+  go after those.
+- `-b 4096` is the sector size, the default is 512.
+- `-m used.map` limits the read to the regions in that map. Leave it out to
+  image the whole partition.
+- `sda3.map` is the progress file. Keep it, or you cannot resume.
+
+Check the device name and the output path twice, `ddrescue` overwrites whatever
+is at the destination. The images go on another healthy disk, mine went to the
+laptop. The result:
+
 - Samsung 320 GB: 100% read, 0 errors, 56 minutes.
 - WD 500 GB: 99.99% read, 2.6 MB lost, 2 hours 13 minutes.
 
-**The last 2.6 MB was the hard part.** It is tiny, but part of it held the btrfs
+## Rebuild the lost btrfs metadata
+
+The last 2.6 MB was the hard part. It is tiny, but part of it held the btrfs
 index, the metadata that says which block belongs to which file. Sorting the
 unreadable 4 KiB blocks by what they stored gave this:
 
@@ -160,14 +189,16 @@ The Python script reads both from the images and uses 1 to fill the holes in the
 other. Those 96 MB went down to 1.1 MB, and `fsck` later found nothing wrong
 there.
 
-Then `fsck` ran inside each rebuilt VM disk, on a throwaway overlay, so the
+## Check the VM disks before trusting them
+
+`fsck` ran inside each rebuilt VM disk, on a throwaway overlay, so the
 rescued files stayed untouched. The filesystems came out fine. What was gone
 from the 3 VMs I cared about was a few kernel headers, 1 type stub from numpy,
 2 log files and some swap. Nothing I made.
 
 That was 3 hours in.
 
-## Reinstall instead of repair
+## Reinstall Proxmox and rejoin the cluster
 
 The old Proxmox system had holes in `/usr` and `/etc`, so I did not try to save
 it. The WD came out of the case, and Proxmox VE 9.3 went onto the Samsung alone,
@@ -182,19 +213,25 @@ pvecm delnode pc1           # on a healthy node
 pvecm add 192.168.1.150     # on the new pc1
 ```
 
+2 things from the [Proxmox cluster docs](https://pve.proxmox.com/pve-docs/chapter-pvecm.html)
+before you run these. The old node must be powered off before `delnode`. And a
+node that joins cannot hold any guests, and joining overwrites its `/etc/pve`, so
+save your VM configs somewhere else first.
+
 The Kubernetes control plane booted and both nodes went back to `Ready`. My
 agent VM booted too. The Claude Code VM was the biggest one at 74 GB, the copy
 took too long and I was going to rebuild it anyway, so I cancelled it. Jellyfin
-and GlitchTip I skipped, I can set those up again.
+and [GlitchTip](/blog/self-hosted-incident-report-glitchtip/) I skipped, I can set
+those up again.
 
-![Timeline: diagnosis from 12:00, imaging until 15:00, rebuild and checks, reinstall around 16:00, copying VMs back until 17:30, done at 17:45](./images/homelab-rescue-timeline.webp)
+![Timeline of the Proxmox disk rescue: diagnosis from 12:00, imaging until 15:00, rebuild and checks, reinstall around 16:00, copying VMs back until 17:30, done at 17:45](./images/homelab-rescue-timeline.webp)
 
 12:00 to 17:45, and most of it was waiting for old hard drives.
 
-## Please think hard before you copy this
+## Before you try this on your own disk
 
-I gave an AI agent SSH with root on a machine with a failing disk. I was fine
-with that because this is a lab. My priority was getting it back for hands on
+Please think hard before you copy this. I gave an AI agent SSH with root on a
+machine with a failing disk. I was fine with that because this is a lab. My priority was getting it back for hands on
 practice, and there was nothing on it I could not afford to lose. It worked
 out, and it could easily not have.
 
@@ -202,7 +239,8 @@ If your disk has data you need:
 
 - Power it off. Each retry on a dying drive can make it worse.
 - Image it first, work on the image. Never run `btrfs check --repair` on the
-  only copy.
+  only copy. The [btrfs docs](https://btrfs.readthedocs.io/en/latest/btrfs-check.html)
+  say not to use it unless a developer or an experienced user tells you to.
 - If it is worth real money, stop and pay a recovery service.
 - If you do let an agent in, read every command before it runs, and approve
   anything that deletes or formats by yourself.
