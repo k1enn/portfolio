@@ -50,7 +50,13 @@ const CATEGORY_ID = "DIC_kwDOSe9NG84C_PTw";
       "data-loading": "lazy",
     };
     for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-    document.querySelector(".giscus").appendChild(s);
+    // Comments sit at the end, so nothing third party loads until the reader gets close.
+    const box = document.querySelector(".giscus");
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      box.appendChild(s);
+    }, { rootMargin: "800px" }).observe(box);
 
     // Re-theme the live iframe whenever the site theme changes.
     const post = () => {
