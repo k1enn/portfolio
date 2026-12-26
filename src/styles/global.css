@@ -1,63 +1,82 @@
-/* Preloaded in Layout.astro. `block` hides text while the font loads (about 3s max) instead of flashing a fallback. */
+/* Preloaded in Layout.astro. `optional` never hides or swaps text: a slow first visit keeps the system mono, later pages use the cached font.
+   Subset: ASCII, arrows and a few accents, no ligatures. A new subset needs a new file name, it is cached forever. */
 @font-face {
   font-family: "JetBrains Mono";
-  font-weight: 100 800;
-  font-display: block;
-  src: url(/fonts/jetbrains-mono-latin.woff2) format("woff2");
+  font-weight: 400 800;
+  font-display: optional;
+  src: url(/fonts/jetbrains-mono-v2.woff2) format("woff2");
 }
 
 :root {
   color-scheme: light dark;
 
   --bg: #f5f5f5;
-  --surface: #eaeaea;
-  --surface-hover: #e1e1e1;
-  --fg: #1f1f1f;
-  --muted: #575757;
-  --muted-strong: #3d3d3d;
-  --border: #1f1f1f;
-  --line: #d5d5d5;
+  --surface: #ffffff;
+  --surface-hover: #f0f0f0;
+  --bar: #fafafa;
+  --fg: #1a1a1a;
+  --muted: #666666;
+  --muted-strong: #404040;
+  --border: #d0d0d0;
+  --line: #e4e4e4;
+
+  /* Code blocks: grays only, mixed from the theme colors. */
+  --astro-code-foreground: var(--fg);
+  --astro-code-background: var(--bg);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-string: var(--muted-strong);
+  --astro-code-token-string-expression: var(--muted-strong);
+  --astro-code-token-constant: var(--fg);
+  --astro-code-token-keyword: var(--fg);
+  --astro-code-token-parameter: var(--fg);
+  --astro-code-token-function: var(--fg);
+  --astro-code-token-link: var(--fg);
 
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-body: var(--font-mono);
   --font-code: var(--font-mono);
+  /* Long text only: posts and their descriptions. System fonts, so nothing to download. */
+  --font-prose: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Typography: 1 style per role, used as `font: var(--type-*)`. Sizes and line heights are steps of the Tailwind type scale.
+     Every new text picks a role here; do not write a font-size in a component. */
+  --type-hero: 800 clamp(2.25rem, 9vw, 3.75rem) / 1 var(--font-mono); /* the name on home */
+  --type-display: 800 clamp(1.875rem, 5vw, 2.25rem) / 1.2 var(--font-mono); /* page title */
+  --type-heading: 800 1.5rem / 2rem var(--font-mono); /* section */
+  --type-title: 800 1.25rem / 1.75rem var(--font-mono); /* item in a list, subsection */
+  --type-body: 400 1rem / 1.75rem var(--font-prose); /* anything you read */
+  --type-ui: 400 1rem / 1.5rem var(--font-mono); /* prompts, labels, short items */
+  --type-code: 400 0.875rem / 1.5rem var(--font-mono); /* code blocks */
+  --type-meta: 400 0.875rem / 1.25rem var(--font-mono); /* dates, tags, nav, buttons */
 
   --measure: 680px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0a0a;
-    --surface: #151515;
-    --surface-hover: #1e1e1e;
-    --fg: #e0e0e0;
-    --muted: #a8a8a8;
-    --muted-strong: #c2c2c2;
-    --border: #e0e0e0;
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --surface-hover: #212121;
+    --bar: #1a1a1a;
+    --fg: #ededed;
+    --muted: #a3a3a3;
+    --muted-strong: #cfcfcf;
+    --border: #383838;
     --line: #2a2a2a;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --surface: #151515;
-  --surface-hover: #1e1e1e;
-  --fg: #e0e0e0;
-  --muted: #a8a8a8;
-  --muted-strong: #c2c2c2;
-  --border: #e0e0e0;
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-hover: #212121;
+  --bar: #1a1a1a;
+  --fg: #ededed;
+  --muted: #a3a3a3;
+  --muted-strong: #cfcfcf;
+  --border: #383838;
   --line: #2a2a2a;
-}
-
-:root[data-theme="light"] {
-  --bg: #f5f5f5;
-  --surface: #eaeaea;
-  --surface-hover: #e1e1e1;
-  --fg: #1f1f1f;
-  --muted: #575757;
-  --muted-strong: #3d3d3d;
-  --border: #1f1f1f;
-  --line: #d5d5d5;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -73,6 +92,8 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+
+body { font: var(--type-ui); }
 
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
@@ -92,7 +113,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--fg);
+  outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
 *:focus:not(:focus-visible) { outline: none; }
@@ -123,20 +144,20 @@ button {
   background: var(--fg);
   color: var(--bg);
   padding: 8px 12px;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   z-index: 10000;
-  font-size: 0.85rem;
+  font: var(--type-meta);
 }
 .skip-link:focus-visible { left: 8px; outline: none; }
 
 /* The terminal window is the page: full width, at least full height. */
 .page { min-height: 100dvh; display: flex; flex-direction: column; }
 .section { margin-top: 3.5rem; }
-.out-muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.out-muted { color: var(--muted); font: var(--type-meta); margin-bottom: 1.5rem; }
 .out-muted::before { content: "# "; content: "# " / ""; }
 /* Post tag links (blog list + post header). */
 .tags { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 10px 0 0; padding: 0; }
-.post-tag { font-size: 0.8rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.post-tag { font: var(--type-meta); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .post-tag::before { content: "#"; content: "#" / ""; }
 .post-tag:hover { color: var(--fg); }
 /* Terminal session primitives: prompt line, block cursor, command button. */
@@ -154,19 +175,16 @@ button {
 
 .btn {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font: var(--type-meta);
   font-weight: 800;
   padding: 10px 18px;
   background: var(--surface);
   color: var(--fg);
-  border: 2px solid var(--border);
-  box-shadow: 4px 4px 0 var(--border);
+  border: 1px solid var(--border);
   cursor: pointer;
 }
 .btn::before { content: "$ "; content: "$ " / ""; }
 .btn:hover, .btn:focus-visible { background: var(--fg); color: var(--bg); }
-.btn:active { transform: translate(4px, 4px); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
