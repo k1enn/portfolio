@@ -99,6 +99,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 </Layout>
 
 <script>
+  import { activated } from "../scripts/activated";
+
   // Choice applies from the next view, so one page load never counts twice.
   const KEY = "consent";
   const bar = document.querySelector<HTMLElement>(".consent")!;
@@ -114,7 +116,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     }
   };
 
-  bar.hidden = choice() !== null;
+  activated.then(() => (bar.hidden = choice() !== null));
   bar.addEventListener("click", (e) => {
     const v = (e.target as HTMLElement).dataset.consent;
     if (!v) return;
@@ -125,11 +127,15 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   });
   document.querySelector(".consent-open")!.addEventListener("click", () => (bar.hidden = false));
 
-  fetch("/api/view", {
-    method: "POST",
-    keepalive: true,
-    body: JSON.stringify({ slug, ref: document.referrer, consent: choice() === "1" }),
-  })
+  // A prerendered post counts only once it is opened.
+  activated
+    .then(() =>
+      fetch("/api/view", {
+        method: "POST",
+        keepalive: true,
+        body: JSON.stringify({ slug, ref: document.referrer, consent: choice() === "1" }),
+      }),
+    )
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d?.n) return;

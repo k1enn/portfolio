@@ -197,13 +197,15 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
       })();
     </script>
 
-    <!-- Fetch the next page before the tap, so it opens without a network wait: the top 3 posts of a list right away, other posts when in view, the rest on hover. Prefetch, not prerender: a prerendered post would count a view. -->
+    <!-- Links open without a wait: the browser builds the page on hover (Chrome), and every linked page is stored ahead by the script below (all browsers). Home tabs (data-id) switch in place, so they are left out. -->
     <script is:inline type="speculationrules">
-      { "prefetch": [
-        { "where": { "selector_matches": ".term-panes > .blog-list > .post-card:nth-child(-n+3) .post-card-link" }, "eagerness": "immediate" },
-        { "where": { "selector_matches": ".post-card-link" }, "eagerness": "eager" },
-        { "where": { "href_matches": "/*" }, "eagerness": "moderate" }
-      ] }
+      { "prerender": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": "[data-id]" } }] }, "eagerness": "eager" }] }
+    </script>
+    <script is:inline type="module">
+      // Inline and plain fetch, so it starts at once in every browser; pages already stored are not downloaded again.
+      if (!navigator.connection?.saveData)
+        for (const path of new Set([...document.querySelectorAll('a[href^="/"]:not([data-id])')].map((a) => a.pathname)))
+          if (path !== location.pathname) fetch(path, { priority: "low" }).catch(() => {});
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />

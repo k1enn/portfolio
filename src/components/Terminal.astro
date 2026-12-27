@@ -227,8 +227,11 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
 </div>
 
 <script>
+  import { activated } from "../scripts/activated";
+
   // The shell loads when the page is idle, so it never competes with first paint (Safari has no requestIdleCallback).
-  (window.requestIdleCallback ?? setTimeout)(() => import("../scripts/shell"));
+  // It waits for the real open: a prerendered page sees an old copy of sessionStorage.
+  activated.then(() => (window.requestIdleCallback ?? setTimeout)(() => import("../scripts/shell")));
 
   type ThemeMode = "light" | "dark" | "system";
 
@@ -262,6 +265,12 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
 
   let theme: ThemeMode = readStoredTheme();
   updateLabel(theme);
+  // The theme may have changed after this page was prerendered.
+  activated.then(() => {
+    theme = readStoredTheme();
+    applyTheme(theme);
+    updateLabel(theme);
+  });
 
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     theme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
