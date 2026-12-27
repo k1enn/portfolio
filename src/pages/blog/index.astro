@@ -5,7 +5,7 @@ import Terminal from "../../components/Terminal.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import Topics from "../../components/Topics.astro";
 import { TABS } from "../../data/tabs";
-import { getPosts } from "../../utils/posts";
+import { getPosts, PAGE_SIZE } from "../../utils/posts";
 import { postItem } from "../../utils/post-schema";
 
 const blog = TABS.find((t) => t.id === "blog")!;
@@ -16,7 +16,7 @@ const posts = await getPosts();
   title={blog.title}
   description={blog.description}
   type={blog.schema}
-  items={posts.map(postItem)}
+  items={posts.slice(0, PAGE_SIZE).map(postItem)}
   crumbs={[{ name: blog.name, path: blog.href }]}
 >
   <main class="page">
@@ -25,7 +25,7 @@ const posts = await getPosts();
       {import.meta.env.DEV && <p class="out-muted"><a href="/__write#new">+ write a new post</a></p>}
 
       <Topics posts={posts} />
-      <PostList posts={posts} />
+      <PostList posts={posts} page={1} />
     </Terminal>
   </main>
 </Layout>

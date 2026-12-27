@@ -10,6 +10,9 @@ export const getPosts = async () =>
     (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
   );
 
+// Posts per batch in the infinite list.
+export const PAGE_SIZE = 10;
+
 // Trailing slash: the host answers the bare path with a 308.
 export const postUrl = (post: Post) => `/blog/${post.id}/`;
 export const tagUrl = (tag: string) => `/tags/${slugify(tag)}/`;

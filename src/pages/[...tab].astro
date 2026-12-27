@@ -59,7 +59,7 @@ const projects = tab.id === "projects"
       <section id="blog" aria-labelledby="blog-heading" class="section">
         <SectionHeading id="blog-heading" cmd="ls -l">Blog</SectionHeading>
         <Topics posts={posts} />
-        <PostList posts={posts} />
+        <PostList posts={posts} page={1} />
       </section>
 
       <Connect>

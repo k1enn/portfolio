@@ -2,13 +2,17 @@
 // Posts as PostCard rows. Used by /blog, the home blog tab, tag pages and "keep reading".
 import { getImage } from "astro:assets";
 import PostCard from "./PostCard.astro";
-import { firstImage, type Post } from "../utils/posts";
+import { firstImage, PAGE_SIZE, type Post } from "../utils/posts";
 
 export interface Props {
   posts: Post[];
+  /** Show only this batch; the next ones load on scroll. Left out: show all. */
+  page?: number;
 }
 
-const { posts } = Astro.props;
+const { posts: all, page } = Astro.props;
+const posts = page ? all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : all;
+const more = page && page * PAGE_SIZE < all.length ? `/blog/page/${page + 1}/` : undefined;
 
 // 400w webp: thumbs render at most 320px wide.
 const thumb = async (post: Post) => {
@@ -23,9 +27,57 @@ const thumbs = await Promise.all(posts.map(thumb));
 ) : (
   <div class="blog-list">
     {posts.map((post, i) => <PostCard post={post} image={thumbs[i]} />)}
+    {more && <a class="post-more" href={more}>more posts</a>}
   </div>
 )}
 
+<script>
+  import { activated } from "../scripts/activated";
+
+  // Infinite scroll: the next batch loads when the end of the list is less than a screen away. In a hidden tab the end is never on screen, so nothing loads.
+  // scrollMargin is for desktop, where the panel scrolls instead of the page.
+  const ahead: IntersectionObserverInit & { scrollMargin: string } = { rootMargin: "100% 0px", scrollMargin: "100% 0px" };
+  const io = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) load(target as HTMLAnchorElement);
+  }, ahead);
+  const watch = (root: ParentNode) => {
+    const more = root.querySelector(".post-more");
+    if (more) io.observe(more);
+  };
+
+  // If a load fails the link stays, and a click tries again.
+  async function load(more: HTMLAnchorElement) {
+    io.unobserve(more);
+    const list = more.parentElement!;
+    const res = await fetch(more.href).catch(() => null);
+    if (!res?.ok || !more.isConnected) return;
+    const next = [...new DOMParser().parseFromString(await res.text(), "text/html").querySelector(".blog-list")!.children];
+    if (!more.isConnected) return;
+    more.replaceWith(...next);
+    // Layout.astro stores the new posts once they are on screen.
+    for (const el of next) el.dispatchEvent(new Event("post-added", { bubbles: true }));
+    watch(list);
+  }
+
+  document.addEventListener("click", (e) => {
+    const more = (e.target as Element).closest<HTMLAnchorElement>(".post-more");
+    if (!more) return;
+    e.preventDefault();
+    load(more);
+  });
+  activated.then(() => watch(document));
+</script>
+
 <style>
   .blog-list { max-width: 60rem; }
+  .post-more {
+    display: block;
+    padding: 24px 0;
+    border-top: 1px dashed var(--line);
+    font: var(--type-meta);
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .post-more:hover { color: var(--fg); }
 </style>

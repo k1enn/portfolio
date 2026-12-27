@@ -197,15 +197,26 @@ const graph = { "@context": "https://schema.org", "@graph": [person, website, pa
       })();
     </script>
 
-    <!-- Links open without a wait: the browser builds the page on hover (Chrome), and every linked page is stored ahead by the script below (all browsers). Home tabs (data-id) switch in place, so they are left out. -->
+    <!-- Links open without a wait: the browser builds the page on hover (Chrome), and posts and tabs on screen are stored ahead by the script below (all browsers). Home tabs (data-id) switch in place, so they are left out. -->
     <script is:inline type="speculationrules">
       { "prerender": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": "[data-id]" } }] }, "eagerness": "eager" }] }
     </script>
     <script is:inline type="module">
-      // Inline and plain fetch, so it starts at once in every browser; pages already stored are not downloaded again.
-      if (!navigator.connection?.saveData)
-        for (const path of new Set([...document.querySelectorAll('a[href^="/"]:not([data-id])')].map((a) => a.pathname)))
-          if (path !== location.pathname) fetch(path, { priority: "low" }).catch(() => {});
+      // Posts are stored a few at a time, once their link is on screen; hidden tabs and prerendered pages load nothing.
+      const start = () => {
+        const io = new IntersectionObserver((entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            io.unobserve(target);
+            if (target.pathname !== location.pathname) fetch(target.pathname, { priority: "low" }).catch(() => {});
+          }
+        });
+        const watch = (root) => root.querySelectorAll(".post-card-link, .term-tab:not([data-id])").forEach((a) => io.observe(a));
+        watch(document);
+        document.addEventListener("post-added", (e) => watch(e.target));
+      };
+      if (document.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
+      else if (!navigator.connection?.saveData) start();
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />

@@ -149,6 +149,8 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
         const room = (dir) => {
           const p = panel(current()), s = document.scrollingElement;
           const [top, gap] = wide.matches ? [p.scrollTop, p.scrollHeight - p.clientHeight - p.scrollTop] : [scrollY, s.scrollHeight - innerHeight - scrollY];
+          // More posts on the way: the end of the list is not the end yet.
+          if (dir > 0 && p.querySelector(".post-more")) return true;
           // > 1: Gecko scroll offsets are fractional, so an edge can read as 0.3px off.
           return (dir > 0 ? gap : top) > 1;
         };

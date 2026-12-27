@@ -1,0 +1,14 @@
+---
+// One more batch of posts as a bare fragment, added to the list by PostList on scroll.
+import PostList from "../../../components/PostList.astro";
+import { getPosts, PAGE_SIZE } from "../../../utils/posts";
+
+export const partial = true;
+
+export async function getStaticPaths() {
+  const pages = Math.ceil((await getPosts()).length / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+---
+
+<PostList posts={await getPosts()} page={Number(Astro.params.page)} />
