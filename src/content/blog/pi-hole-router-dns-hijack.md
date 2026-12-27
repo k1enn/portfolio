@@ -1,7 +1,7 @@
 ---
 title: "Pi-hole at home: my router was answering for it"
 description: "My Pi-hole block rules weren't really working, and my ISP still blocked sites. My router was grabbing DNS questions and answering them itself."
-publishDate: 2026-12-27
+publishDate: 2026-12-27T09:00:00Z
 tags: ["Homelab", "Pi-hole", "Computer Networking", "Proxmox"]
 draft: false
 ---
