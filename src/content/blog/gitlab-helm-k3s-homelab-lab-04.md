@@ -24,7 +24,12 @@ were wrong.
 When I first read the lab, I thought I needed 2 K3s clusters, one for staging and one for
 production. It only takes one K3s on one VM, split into 2 namespaces.
 
+<div class="large">
+
 ![Diagram: the runner VM pushes images to the GitLab registry and sends Helm commands to the GitLab agent server. The agent in the K3s VM connects out to GitLab and deploys to the staging and production namespaces](./images/gitlab-helm-k3s-overview.webp)
+
+</div>
+
 
 Each part has one job:
 
@@ -210,7 +215,11 @@ If liveness fails several times in a row, 3 by default, the container is restart
 fails, the pod stops receiving traffic, but it isn't restarted. If liveness checked the database, a dead database would send
 every app pod into `CrashLoopBackOff`, and restarting the app can't fix a database.
 
+<div class="large">
+
 ![Diagram: the kubelet checks liveness on /health and restarts the container if it fails. It checks readiness on /ready, which also checks Postgres, and stops sending traffic if it fails](./images/gitlab-helm-k3s-probes.webp)
+
+</div>
 
 ### 2. What state is the release in if `helm upgrade` fails halfway?
 
